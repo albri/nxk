@@ -61,7 +61,7 @@ import { conditionsOf, describeConditions, marked, matches, profile } from "./gr
 import { openLog, type Log } from "./log.ts";
 import { ADULTS as OFFICIAL, loadPeople, type Country, type Field, type PeopleMap, type Row } from "./population.ts";
 import { strengthOf, type KeenBy, type ScanIdea, type Strength } from "./product.ts";
-import { fieldsToScan, membersOf, missingAnswers, probesOf } from "./scan-answers.ts";
+import { fieldsToScan, GENERAL_FIELDS, membersOf, missingAnswers, probesOf } from "./scan-answers.ts";
 import { run as scan, type SavedAnswer, type ScanSpec, type SpecQuestion } from "./scan.ts";
 
 // Asked this way, and not "you see an advert, would you sign up": against published figures for 32 existing products
@@ -415,6 +415,11 @@ interface Reading {
   whom: string;
   room: Room;
   scored: ScoredIdea[];
+  /**
+   * The same answers read from the fields picked for the decision alone, and from the general fields alone, each with
+   * the ideas in `scored`'s order: a lead they put the other way is labelled (corners.ts KeenCorner disagree).
+   */
+  others: ScoredIdea[][];
   /** The ideas with no saved answers yet, and those not yet asked about every field. */
   missing: string[];
   unfinished: string[];
@@ -569,6 +574,7 @@ function scoreIdeas(
     (field) => askable.has(field) && splits.has(field),
   );
   const scored: ScoredIdea[] = [],
+    answered = new Map<string, Map<string, number>>(),
     missing: string[] = [],
     unfinished: string[] = [];
   for (const idea of ideas) {
@@ -597,6 +603,7 @@ function scoreIdeas(
       continue;
     }
     scored.push({ key: idea.key, ...s });
+    answered.set(idea.key, answers);
   }
   // A stop no rescan gets past (no credit, a spent daily quota) is named, not answered with "scan again".
   if (scored.length < 3) {
@@ -610,6 +617,24 @@ function scoreIdeas(
         : "The scan above stopped before they were all asked; scanning the same offers again sends only what is missing.";
     throw new Error(`Only ${scored.length} of the ideas have answers for every field. ${STOPPED[stopped] ?? again}`);
   }
+  // Other readings of the same answers, for the leads' agreement label: each set of fields read alone, when it has any.
+  const nameOf = new Map(map.fields.map((field) => [field.path, field.name]));
+  const general = new Set(GENERAL_FIELDS);
+  const others = [
+    new Set(wanted.filter((field) => !general.has(field))),
+    new Set(wanted.filter((field) => general.has(field))),
+  ]
+    .filter((fields) => fields.size && fields.size < wanted.length)
+    .map((fields) =>
+      scored.map((idea): ScoredIdea => {
+        const only = new Map(
+          [...(answered.get(idea.key) as Map<string, number>)].filter(
+            ([id]) => id === "base" || fields.has(nameOf.get(id.split("=")[0]) ?? ""),
+          ),
+        );
+        return { key: idea.key, ...scoresOf(room, only) };
+      }),
+    );
   const everyIdea = new Set(
     map.fields.map((field) => field.name).filter((field) => scored.every((idea) => idea.scanned.includes(field))),
   );
@@ -631,6 +656,7 @@ function scoreIdeas(
     whom,
     room,
     scored,
+    others,
     missing,
     unfinished,
     everyIdea,
@@ -642,7 +668,7 @@ function scoreIdeas(
 /** What was read, and whether the ideas are wanted by the same people, with who is keen and cold on all of them. */
 function printLikeness(
   log: Log,
-  { country, model, map, people, workers, room, whom, scored, missing, unfinished, everyIdea, sized }: Reading,
+  { country, model, map, people, workers, room, whom, scored, others, missing, unfinished, everyIdea, sized }: Reading,
 ): { same: Likeness; own: OwnCorners } {
   const atWorkNote = workers
     ? [
@@ -668,7 +694,7 @@ function printLikeness(
       `Left out, because not yet asked about every field (run again to send what is missing): ${unfinished.join(", ")}.`,
     );
   const same = alike(scored),
-    own = ownCorners(room, scored);
+    own = ownCorners(room, scored, {}, others);
   log.line(
     `\nAre these ideas for the same people? Average likeness ${same.average.toFixed(2)} (1 = the same people want every idea; near 0 = different people).`,
   );
@@ -702,6 +728,22 @@ function printLikeness(
   return { same, own };
 }
 
+// A lead other readings of the same answers put the other way (corners.ts KeenCorner disagree): labelled, never hidden.
+const DISAGREE = " | another reading disagrees: test first";
+const disagrees = (corner: { disagree?: true }) => (corner.disagree ? DISAGREE : "");
+
+/** Says once what the label means, when any lead printed carries it. */
+function explainDisagree(log: Log, corners: { disagree?: true }[]) {
+  if (!corners.some((corner) => corner.disagree)) return;
+  log.line(
+    [
+      '  "Another reading disagrees": read from the fields picked for this decision alone, or from the general fields',
+      "alone, the same answers put this group the other way. On 32 products with published figures, 10 of 14 such",
+      "leads pointed the wrong way, against 21 of 395 where the readings agreed (evals/products/agreement.ts).",
+    ].join(" "),
+  );
+}
+
 /**
  * The owner's own offers (own: true): the people keenest on each against everyone, whatever they think of the other
  * versions, and how keen each age band and gender is. This is who wants the offer; a corner is only who prefers one
@@ -732,7 +774,7 @@ function printYours(
   for (const { key, score, corner } of yours) {
     const k = corner.keenest;
     log.line(
-      `  ${key}: x${k.odds.toFixed(2)} | ${sized(k)} | ${named(k)} | ${percent(k.keen)} there against ${percent(k.room)}`,
+      `  ${key}: x${k.odds.toFixed(2)} | ${sized(k)} | ${named(k)} | ${percent(k.keen)} there against ${percent(k.room)}${disagrees(k)}`,
       "simulated",
       { counted: [sized(k)] },
     );
@@ -743,6 +785,10 @@ function printYours(
         "simulated",
       );
   }
+  explainDisagree(
+    log,
+    yours.map((x) => x.corner.keenest),
+  );
   return by;
 }
 
@@ -751,7 +797,7 @@ function printOwnCorners(log: Log, { scored, whom, sized }: Reading, own: OwnCor
   const byOdds = [...own.ideas].sort((a, b) => b.odds - a.odds),
     width = Math.max(...scored.map((idea) => idea.key.length));
   const line = (idea: OwnCorner) =>
-    `  x${idea.odds.toFixed(2)}  ${idea.key.padEnd(width)}  ${sized(idea)} | ${named(idea)} | ${percent(idea.keen)} there against ${percent(idea.room)}`;
+    `  x${idea.odds.toFixed(2)}  ${idea.key.padEnd(width)}  ${sized(idea)} | ${named(idea)} | ${percent(idea.keen)} there against ${percent(idea.room)}${disagrees(idea)}`;
   log.line(
     `\nEach idea's own corner: the people who prefer it most to the other ideas (how many times more than their average idea), its counted size, and how keen it is there against ${whom} (simulated).`,
   );
@@ -781,11 +827,12 @@ function printOwnCorners(log: Log, { scored, whom, sized }: Reading, own: OwnCor
     );
     for (const idea of none.filter((x) => x.keenest))
       log.line(
-        `  x${idea.keenest.odds.toFixed(2)}  ${idea.key.padEnd(width)}  ${sized(idea.keenest)} | ${named(idea.keenest)} | ${percent(idea.keenest.keen)} there against ${percent(idea.keenest.room)}`,
+        `  x${idea.keenest.odds.toFixed(2)}  ${idea.key.padEnd(width)}  ${sized(idea.keenest)} | ${named(idea.keenest)} | ${percent(idea.keenest.keen)} there against ${percent(idea.keenest.room)}${disagrees(idea.keenest)}`,
         "simulated",
         { counted: [sized(idea.keenest)] },
       );
   }
+  explainDisagree(log, [...at("strong"), ...at("lead"), ...none.map((idea) => idea.keenest)]);
 }
 
 /** Offers sold to organisations, read by the seats that decide them: who decides at each size of firm, and how keen. */

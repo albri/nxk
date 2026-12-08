@@ -3,7 +3,10 @@ import test from "node:test";
 import { CATEGORIES } from "./businesses.ts";
 import {
   alike,
+  contradicted,
   correlation,
+  keenestOn,
+  LEAD_ODDS,
   leanBy,
   leftOut,
   ownCorners,
@@ -25,6 +28,7 @@ import {
   wordsOf,
 } from "./discover.ts";
 import type { Field } from "./population.ts";
+import { LEAD } from "./product.ts";
 import { dampingFor, peopleAnswers } from "./scan-answers.ts";
 
 // A small room: 600 people with a tenure, a work status and a household, in every combination.
@@ -215,6 +219,62 @@ test("an idea with no corner of its own still names who it is for: the people ke
   assert.ok(generic.keenest.keen > generic.keenest.room && generic.keenest.odds > 1);
   // Every idea has one: for the owner's own offer it is who wants it, whatever its corner.
   assert.ok(ownCorners(room, ideas).ideas.every((x) => x.keenest && x.keenest.odds > 1));
+});
+
+test("the bar for labelling a lead is product.ts's bar for a lead to test", () => {
+  assert.equal(LEAD_ODDS, LEAD);
+});
+
+test("a reading contradicts a corner when it puts the corner's people below the room's average", () => {
+  const list = [0, 1];
+  assert.ok(!contradicted(list, []));
+  assert.ok(!contradicted(list, [[0.2, 0.1, -0.3]]));
+  assert.ok(
+    contradicted(list, [
+      [0.2, 0.1, -0.3],
+      [-0.2, -0.1, 0.3],
+    ]),
+  );
+});
+
+test("a lead another reading puts the other way is labelled, never dropped; agreeing and faint ones are not", () => {
+  // Read at full strength, so the retired are a strong lead (well over x2).
+  const strong = (key: string, shifts: Shifts) => ({ key, ...scoresOf(room, answers(shifts), { damping: 1 }) });
+  const main = strong("pensions", { retired: 0.6 });
+  const found = keenestOn(room, main);
+  assert.deepEqual(
+    found.facts.map((fact) => fact.code),
+    ["retired"],
+  );
+  assert.ok(found.odds >= 2 && found.disagree === undefined);
+  // Another reading that has the retired colder than everyone labels the lead; one that agrees does not.
+  const against = keenestOn(room, main, {}, [strong("pensions", { retired: 0.05 })]);
+  assert.equal(against.disagree, true);
+  assert.deepEqual(against.facts, found.facts);
+  assert.equal(against.odds, found.odds);
+  assert.equal(keenestOn(room, main, {}, [strong("pensions", { retired: 0.3 })]).disagree, undefined);
+  // A faint corner (under x1.5) is never labelled: the label is only for leads.
+  const faint = keenestOn(room, idea("pensions", { retired: 0.3 }), {}, [strong("pensions", { retired: 0.05 })]);
+  assert.ok(faint.odds < 1.5 && faint.disagree === undefined);
+});
+
+test("ownCorners labels an idea's own corner and its keenest people from readings of the same ideas", () => {
+  const strong = (key: string, shifts: Shifts) => ({ key, ...scoresOf(room, answers(shifts), { damping: 1 }) });
+  const ideas = [strong("pensions", { retired: 0.6 }), strong("tenancy", { rents: 0.6 }), strong("plain", {})];
+  const other = [strong("pensions", { retired: 0.05 }), strong("tenancy", { rents: 0.6 }), strong("plain", {})];
+  const found = ownCorners(room, ideas, {}, [other]);
+  const pensions = found.ideas.find((x) => x.key === "pensions"),
+    tenancy = found.ideas.find((x) => x.key === "tenancy");
+  assert.ok(pensions && tenancy);
+  assert.equal(pensions.disagree, true);
+  assert.equal(pensions.keenest.disagree, true);
+  assert.equal(tenancy.disagree, undefined);
+  // The corners are the ones found without the other readings.
+  assert.deepEqual(
+    ownCorners(room, ideas).ideas.map((x) => x.facts),
+    found.ideas.map((x) => x.facts),
+  );
+  assert.throws(() => ownCorners(room, ideas, {}, [other.slice(1)]), /same ideas in the same order/);
 });
 
 test("whiteSpace finds the big group keen on doing it themselves that every offer misses", () => {

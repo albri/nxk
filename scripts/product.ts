@@ -196,6 +196,8 @@ export interface ScanCorner {
   room: number;
   /** Whom `room` is of, when not all adults (people in work). */
   room_of?: string;
+  /** A lead another reading of the same answers puts the other way (corners.ts KeenCorner disagree): test first. */
+  disagree?: true;
   own?: boolean;
   /** For the owner's own offer: how keen by age and gender. */
   by?: KeenBy[];
