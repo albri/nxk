@@ -283,7 +283,33 @@ export interface OddsCorner extends Corner {
 export interface KeenCorner extends OddsCorner {
   keen: number;
   room: number;
+  /**
+   * Set on a lead (x1.5 or more) that another reading of the same answers puts the other way: the answers to the
+   * fields picked for the decision alone, or to the general fields alone (`others` in keenestOn and ownCorners). On
+   * the 32 products with published figures (evals/products/agreement.ts), 10 of 14 such leads were wrong, against 21
+   * of 395 where the readings agreed. A label to test first, never a reason to hide the lead.
+   */
+  disagree?: true;
 }
+
+/**
+ * Whether another reading puts a corner below its average: `centred` holds, for each other reading, every person's
+ * score less the room's average, read the same way as the corner was found.
+ */
+export function contradicted(list: number[], centred: ArrayLike<number>[]): boolean {
+  return centred.some((x) => meanOver(x, list) < 0);
+}
+
+/** product.ts LEAD, the bar for a lead to test: not imported, as product.ts reaches this file through outcome.ts. */
+export const LEAD_ODDS = 1.5;
+
+const disagreeing = (odds: number, list: number[], centred: ArrayLike<number>[]): { disagree?: true } =>
+  odds >= LEAD_ODDS && contradicted(list, centred) ? { disagree: true } : {};
+
+const centred = (l: ArrayLike<number>): Float64Array => {
+  const own = mean(l);
+  return Float64Array.from(l, (x) => x - own);
+};
 
 /** An idea's own corner (ownCorners), with the people keenest on it whatever they think of the others. */
 export interface OwnCorner extends KeenCorner {
@@ -320,19 +346,25 @@ const cornerOut = <E>(room: Room, corner: Pick<Beam, "parts" | "list">, extra: E
  * The people keenest on one idea, whatever they think of the others: `odds` is how many times the idea's odds there
  * are its odds across everyone. Every idea has one. For the owner's own offer it is who wants it, the lead research
  * reports first; for an idea with no corner of its own, it is who it would still be for, so that no idea is put to the
- * owner without a group and a size.
+ * owner without a group and a size. `others` are other readings of the same idea's answers (KeenCorner disagree).
  */
-export function keenestOn(room: Room, idea: Pick<Scores, "l" | "p" | "mean">, options: SearchOptions = {}): KeenCorner {
-  const own = mean(idea.l),
-    corner = search(
-      room,
-      Float64Array.from(idea.l, (x) => x - own),
-      options,
-    );
+export function keenestOn(
+  room: Room,
+  idea: Pick<Scores, "l" | "p" | "mean">,
+  options: SearchOptions = {},
+  others: Pick<Scores, "l">[] = [],
+): KeenCorner {
+  const corner = search(room, centred(idea.l), options),
+    odds = Math.exp(corner.score);
   return cornerOut(room, corner, {
-    odds: Math.exp(corner.score),
+    odds,
     keen: meanOver(idea.p, corner.list),
     room: idea.mean,
+    ...disagreeing(
+      odds,
+      corner.list,
+      others.map((other) => centred(other.l)),
+    ),
   });
 }
 
@@ -393,26 +425,48 @@ export interface OwnCorners {
  * Each idea's own corner: the people who prefer it most to the other ideas. A person's score for an idea is taken
  * against their own average across all the ideas (in log-odds), so the people who are keen on everything are not
  * named for every idea. `odds` is how many times more they favour this idea than their average idea; `keen` and
- * `cold` are the corners most and least keen on the ideas as a whole.
+ * `cold` are the corners most and least keen on the ideas as a whole. `others` are other readings of the same answers,
+ * each with the ideas in the same order (KeenCorner disagree).
  */
-export function ownCorners(room: Room, ideas: ScoredIdea[], options: SearchOptions = {}): OwnCorners {
-  const N = room.N,
-    general = new Float64Array(N);
+export function ownCorners(
+  room: Room,
+  ideas: ScoredIdea[],
+  options: SearchOptions = {},
+  others: ScoredIdea[][] = [],
+): OwnCorners {
+  const N = room.N;
+  // Each person's score for each idea against their own average idea, read the same way for every reading.
+  const preferences = (read: ScoredIdea[]): Float64Array[] => {
+    const general = new Float64Array(N);
+    for (const idea of read) for (let i = 0; i < N; i++) general[i] += idea.l[i] / read.length;
+    const all = mean(general);
+    return read.map((idea) => {
+      const own = mean(idea.l);
+      return Float64Array.from(idea.l, (x, i) => x - own - (general[i] - all));
+    });
+  };
+  for (const read of others)
+    if (read.length !== ideas.length || read.some((idea, k) => idea.key !== ideas[k].key))
+      throw new Error("Each other reading must hold the same ideas in the same order");
+  const general = new Float64Array(N);
   for (const idea of ideas) for (let i = 0; i < N; i++) general[i] += idea.l[i] / ideas.length;
   const all = mean(general);
-  const out = ideas.map((idea) => {
-    const own = mean(idea.l);
-    const corner = search(
-      room,
-      Float64Array.from(idea.l, (x, i) => x - own - (general[i] - all)),
-      options,
-    );
+  const mine = preferences(ideas),
+    theirs = others.map(preferences);
+  const out = ideas.map((idea, k) => {
+    const corner = search(room, mine[k], options),
+      odds = Math.exp(corner.score);
     return {
       key: idea.key,
       ...cornerOut(room, corner, {
-        odds: Math.exp(corner.score),
+        odds,
         keen: meanOver(idea.p, corner.list),
         room: idea.mean,
+        ...disagreeing(
+          odds,
+          corner.list,
+          theirs.map((read) => read[k]),
+        ),
       }),
     };
   });
@@ -423,7 +477,15 @@ export function ownCorners(room: Room, ideas: ScoredIdea[], options: SearchOptio
       options,
     );
   return {
-    ideas: out.map((corner, k) => ({ ...corner, keenest: keenestOn(room, ideas[k], options) })),
+    ideas: out.map((corner, k) => ({
+      ...corner,
+      keenest: keenestOn(
+        room,
+        ideas[k],
+        options,
+        others.map((read) => read[k]),
+      ),
+    })),
     keen: cornerOut(room, keen, { odds: Math.exp(keen.score - all) }),
     cold: cornerOut(room, cold, { odds: Math.exp(-cold.score - all) }),
   };

@@ -410,6 +410,7 @@ export const DISCOVERY: NxkTool[] = [
           strength: strengthOf(lead.odds),
           keen: lead.keen,
           room: lead.room,
+          ...(lead.disagree ? { disagree: true as const } : {}),
           ...(idea.own ? { own: true, by: idea.by ?? [] } : {}),
           ...(roomed ? { room_of: result.room_of } : {}),
         };

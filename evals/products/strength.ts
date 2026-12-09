@@ -130,7 +130,7 @@ export function sizeOf(read: Scanned[][]): { size: number; right: number; of: nu
 }
 
 /** Each product's saved answers by "path=code", for one decision model. */
-function answersOf(product: Product): Map<string, number> {
+export function answersOf(product: Product): Map<string, number> {
   const file = join(EVERY_FACT, `scan-${product.id}.jsonl`);
   if (!existsSync(file)) throw new Error(`No answers for ${product.id} in ${EVERY_FACT}`);
   const by = new Map<string, number[]>();

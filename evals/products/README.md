@@ -128,6 +128,31 @@ sets the damping by how many fields are read (`scripts/scan-answers.ts`
 node evals/products/strength.ts     # reads answers/every-fact; sends nothing
 ```
 
+### When readings disagree
+
+[agreement.ts](agreement.ts) reads the same answers through several sets of
+fields and asks whether a lead is right less often when another reading puts
+the pair the other way round. The reading a scan reports (ten general fields
+and the six) is split by its strength; all 622 clear pairs are read. The
+cheap set (the six, the ten general, and both) is inside what any scan asks,
+so it costs nothing extra; the full set needs a scan of every field.
+
+| Leads (x1.5 or more) | Readings agree | Another contradicts |
+| --- | ---: | ---: |
+| Full set | 376 of 397 right | 2 of 12 right |
+| Cheap set | 374 of 395 right | 4 of 14 right |
+
+A contradicted lead is rare and usually wrong: the cheap set flags 14 of the
+409 leads, and 10 of those are wrong, all on age. Fainter readings separate
+less: under x1.5 a contradicted pair is still right 48 to 77% of the time.
+The pairs had been looked at before the rule was written down, and in a real
+scan the six would be the fields picked for the decision, so this is a lead
+to test on products outside the 32.
+
+```bash
+node evals/products/agreement.ts    # reads answers/every-fact; sends nothing
+```
+
 ## Files
 
 - [products.json](products.json): the 32 products, their sources and links,
@@ -140,6 +165,8 @@ node evals/products/strength.ts     # reads answers/every-fact; sends nothing
   field.
 - [strength.ts](strength.ts) and `strength.test.ts`: how keen a reading must
   be, and how big it is against its published size.
+- [agreement.ts](agreement.ts) and `agreement.test.ts`: whether a lead is
+  right less often when another reading of the same answers contradicts it.
 - [derive/](derive/): the scripts that read the published tables and wrote the
   products, what they read out (`ofcom.json`, `batch-2-figures.json`), and how
   to run them.
