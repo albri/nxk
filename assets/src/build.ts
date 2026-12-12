@@ -1,14 +1,18 @@
 #!/usr/bin/env node
-// Draws the README figures from the data in assets/src/data/:
+// Draws the README figures and the share card from the data in assets/src/data/:
 //
 //   node assets/src/build.ts                    # all of them
-//   node assets/src/build.ts logo idea          # some: logo, idea, how-it-works, evidence, icons
+//   node assets/src/build.ts logo idea          # some: logo, idea, how-it-works, evidence, card, icons
 //   node assets/src/build.ts --png=/some/dir    # also a PNG of each, at twice the size, in that folder
 //   node assets/src/build.ts --data=/a --out=/b # data from another folder, SVGs to another folder (to try a data file)
 //
 // For each figure it writes assets/<name>-light.svg and -dark.svg, fonts embedded and nothing loaded from outside, and
 // for each icon the README's text uses (the three ways in) assets/icons/<name>-light.svg and -dark.svg; with --png,
 // also a sheet of every icon in icons.ts.
+//
+// The share card is the picture a link to the repository shows, which has one theme and cannot be an SVG, so it is
+// written once, in the dark theme, as assets/card.png, 1200 by 630. GitHub does not read it from the repository: it is
+// uploaded in the repository's settings, under Social preview.
 //
 // Text is measured in a headless Chromium, so lines wrap with the real fonts. This repository installs neither, so
 // the build reads two environment variables:
@@ -31,6 +35,7 @@ import { fileURLToPath } from "node:url";
 import { launch, loadChromium, type Browser } from "./browser.ts";
 import { W, themes, kit, svgDoc, fontCss, type Drawn, type Kit, type Measure, type Theme } from "./kit.ts";
 import { ICONS, iconFile } from "./icons.ts";
+import type { CardWords } from "./card.ts";
 import type { EvidenceWords } from "./evidence.ts";
 import type { HowWords } from "./how.ts";
 import type { IdeaCounts } from "./hundred.ts";
@@ -45,6 +50,7 @@ interface FigureData {
   "idea-counts": IdeaCounts;
   how: HowWords;
   evidence: EvidenceWords;
+  card: CardWords;
 }
 
 /** A figure's module: it draws from the data in a theme, and may say why its data is not ready to draw. */
@@ -58,7 +64,10 @@ const FIGURES: Record<string, string> = {
   idea: "idea.ts",
   "how-it-works": "how.ts",
   evidence: "evidence.ts",
+  card: "card.ts",
 };
+/** The figures written as one PNG at their own size, in the dark theme, and not as an SVG in each theme. */
+const AS_PNG = ["card"];
 const SRC = new URL("./", import.meta.url);
 const OUT = new URL("../", import.meta.url);
 
@@ -97,8 +106,15 @@ async function measurer(browser: Browser): Promise<Measure> {
   };
 }
 
-async function png(browser: Browser, svg: string, width: number, height: number, file: string): Promise<void> {
-  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2 });
+async function png(
+  browser: Browser,
+  svg: string,
+  width: number,
+  height: number,
+  file: string,
+  scale = 2,
+): Promise<void> {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale });
   const page = await context.newPage();
   // drawn as an <img>, as GitHub shows it, so the embedded fonts are tested the same way
   await page.setContent(
@@ -136,6 +152,15 @@ try {
     const notReady = figure.notReady?.(data);
     if (notReady) {
       console.log(`${name}: skipped, ${notReady}`);
+      continue;
+    }
+    if (AS_PNG.includes(name)) {
+      const k = kit(measure);
+      const fig = await figure.draw(data, themes.dark, k);
+      const svg = svgDoc({ ...fig, fill: fig.fill ?? themes.dark.card, fonts: k.used });
+      const [width, height] = [fig.width ?? W, Math.ceil(fig.height)];
+      await png(browser, svg, width, height, join(outDir, `${name}.png`), 1);
+      console.log(`${name}: ${width}x${height}, png`);
       continue;
     }
     for (const [theme, t] of Object.entries(themes)) {
