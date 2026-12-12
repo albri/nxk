@@ -1,0 +1,8 @@
+{
+  "_about": "The words of the share card (assets/src/card.ts), the picture a link to the repository shows. {n} is counted when the card is drawn: the people in idea-counts.json whose work is `lit`, of all of them, rounded to 100. A *starred* phrase is drawn in the accent.",
+  "statement": "Ask a question about people. Get an answer from the whole country.",
+  "lit": "retired",
+  "label": "*{n} in 100* UK adults are retired",
+  "caption": "200,000 made-up adults per country",
+  "address": "github.com/albri/nxk"
+}

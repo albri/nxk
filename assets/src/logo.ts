@@ -3,7 +3,7 @@
 import { r1, type Drawn, type Font, type Kit, type Theme } from "./kit.ts";
 
 const SIZE = 120; // the type's size in px; the README shows it at about a third of that
-const TRACK = -0.02; // letter spacing, as a share of the size
+export const TRACK = -0.02; // letter spacing, as a share of the size; the share card sets the wordmark the same
 const PAD = 6; // room around the letters, so no stroke touches the edge
 
 export async function draw(_data: unknown, t: Theme, k: Kit): Promise<Drawn> {

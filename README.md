@@ -393,7 +393,7 @@ the newest Node 22.
 | `hooks/` | The Claude Code hooks |
 | `maps/` | The made-up people, built by `scripts/build-maps.ts` |
 | `evals/` | The cases, the runner, and the checks against published figures |
-| `assets/src/` | Draws the logo, figures and icons on this page, renders the launch video, and keeps the counts behind them |
+| `assets/src/` | Draws the logo, figures and icons on this page and the card a link to it shows, renders the launch video, and keeps the counts behind them |
 | `docs/` | How nxk is built |
 
 The evals run real Claude Code sessions on your own Claude account, and their
@@ -405,8 +405,11 @@ The logo, figures and icons are drawn by `assets/src/build.ts` from
 `assets/src/data/`. The opening figure's numbers come from
 `node assets/src/count.ts`, which keeps every command with its output in
 `assets/src/data/idea-counts.txt`, and the evidence figure's from the checks'
-own results in `evals/`. The build measures text in a headless browser; the
-top of `build.ts` says what it needs. The launch video is rendered by
+own results in `evals/`. The same build draws `assets/card.png`, the picture a
+link to this repository shows, with its number from the same counts; GitHub
+takes it as an upload, in the repository's settings under Social preview. The
+build measures text in a headless browser; the top of `build.ts` says what it
+needs. The launch video is rendered by
 `node assets/src/video.ts` from the same counts and results, with its sound
 synthesised in code; the top of `video.ts` says how.
 
