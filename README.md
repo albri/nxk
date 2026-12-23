@@ -45,7 +45,7 @@ official statistics, and every figure says where it came from.**
   drag out/nxk-launch.mp4 into a comment box on an issue or pull request, and put the link it gives here.
 -->
 
-https://github.com/user-attachments/assets/d8e1574c-85b2-46aa-8094-66999a137cbb
+https://github.com/user-attachments/assets/a1e60e95-4620-4df9-b947-8d1308abf858
 
 <p align="center">
   <a href="#install">Install</a> ·
