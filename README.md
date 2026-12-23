@@ -9,33 +9,35 @@
   <a href="https://github.com/albri/nxk/actions/workflows/test.yml"><img src="https://github.com/albri/nxk/actions/workflows/test.yml/badge.svg?branch=main" alt="Tests on main"></a>
 </p>
 
+**An experiment in getting Claude to think about the people it makes things
+for.**
+
+Claude can't ask people what they think, so in 2026 I built it a crowd to ask.
+nxk gives Claude 200,000 made-up adults for the UK and 200,000 for the US,
+matched to official statistics, to count and put questions to.
+
+It works. But the models kept getting better while I built it. Claude now has a
+good sense of who people are and roughly how many of them there are. Mostly, it
+needs reminding to use it.
+
+So for everyday work, I think a much simpler idea has overtaken nxk: a hook that
+adds one short note to each request, asking Claude who the work won't suit. I
+tried it on eight real launches whose teams had overlooked someone. With the
+hook, Claude dealt with 19 of the 22 things they had missed. Without it, 10. It
+is a small test, but a good sign.
+
+- **[Get the hook](examples/who-hook.md)** if you want Claude to think about
+  people as it works. It takes about a minute.
+- **[Read on about nxk](#what-nxk-does)** if you want to count people and ask
+  about them: who would want something, how many, and where. It is also here
+  for anyone curious about how it was built and tested.
+
+## What nxk does
+
 **Ask a question about people, and nxk answers it from the whole country: who
 would want something, how many of them there are, where they live, and every
 breakdown in between. Each answer is counted on 200,000 people built to match
 official statistics, and every figure says where it came from.**
-
-> **nxk is an experiment.** I built it in 2026 to see how far research on
-> people could go with simulated people and a decision model.
-> [What I learned](#what-i-learned) has the lessons.
-
-## Two ways to try it
-
-If you want Claude to think about who your work is for, start with the hook. If
-you want to count people and ask questions about them, use nxk.
-
-| | The hook | nxk |
-| --- | --- | --- |
-| **What it does** | Adds one short note to each request, so Claude thinks about who the work won't suit and changes it | Gives Claude 200,000 made-up adults a country to count, break down and put questions to |
-| **Good for** | Everyday work: a page, a letter, a policy | A question about people: who would want this, how many, and where |
-| **Its numbers** | Claude's own estimates | Counts you can run again, each with its source |
-| **To set up** | Paste one setting into Claude Code | Install the plugin in Claude Code, and add a Google key if you want scans |
-| | **[Get the hook](examples/who-hook.md)** | **[Install nxk](#install)** |
-
-I tested the hook on eight real launches whose teams had overlooked someone.
-With it, Claude dealt with 19 of the 22 things they had missed. Without it, 10.
-It is a small test, so take it as a good sign, not proof.
-
-## What nxk does
 
 <!--
   The launch video, built with `node assets/src/video.ts` and uploaded to albri/nxk#6: GitHub plays a video in a
@@ -55,8 +57,7 @@ https://github.com/user-attachments/assets/d8e1574c-85b2-46aa-8094-66999a137cbb
   <a href="#faq">FAQ</a>
 </p>
 
-nxk is an experimental plugin for Claude. It gives Claude 200,000 made-up
-adults for the UK and 200,000 for the US, and tools to count them and put
+nxk is a plugin for Claude, with tools to count the made-up people and put
 questions to them. [PersonaGen](https://personagen.dev) built them so that, as
 a group, they match official statistics and large surveys on age, money, work,
 health, internet use and more. So if about 22 in every 100 of them are retired
@@ -366,23 +367,15 @@ an advert, the made-up people leaned young, and scans got lottery draws the
 right way round in 2 pairs of 14. Asked where they would be after a year of
 the thing being on offer, it was 13 of 14. So that is how a scan asks.
 
-**A tool like this helps most when it is asked for.** nxk first read every
-piece of work as Claude finished it. It is more use answering a question
-someone has, so now it waits for one.
+**When you speak up matters.** nxk first read every piece of work once Claude
+had finished it. That added little, so now it waits to be asked. A reminder
+before the work starts does more, because Claude can build it in from the
+beginning. That is what [the hook](examples/who-hook.md) does.
 
 **A believable crowd is hard to make.** Ask a model to make one up and it
 exaggerates how strongly facts go together. That is why nxk's people come from
 [PersonaGen](https://personagen.dev), which builds them from published
 figures.
-
-### Update, December 2026
-
-Models kept getting better while I built this. Claude now has a good sense of
-who a product is for and roughly how many people that is. It just doesn't
-always stop to think about them. [The hook](examples/who-hook.md) is a much
-simpler answer to that. It leans on the model's own judgement, so it won't be
-perfect. When you want a count you can run again and break down, that is what
-nxk is for.
 
 nxk was a lot of fun to build. Counting any group in seconds, and never
 passing on a figure without a source, was the hard part and the part I'd do
