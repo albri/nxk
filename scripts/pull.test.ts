@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import type { PeopleMap } from "./population.ts";
-import { filtersOf, pull, refusal, rowOf, type Persona } from "./pull.ts";
+import { filtersOf, pull, refusal, rowOf, run, type Persona } from "./pull.ts";
 
 // A real persona, as PersonaGen 4.0 returns it (the example shipped on main), and the US map.
 const persona: Persona = JSON.parse(
@@ -52,7 +52,7 @@ test("pull sizes the audience, then draws in pages of up to 1,000 with the same 
     const body: Body = JSON.parse(request.body);
     calls.push({ url, body });
     const json = url.endsWith("/validate")
-      ? { estimated_share: "about 5%" }
+      ? { success: true, data: { estimated_share: "about 5%" } }
       : { data: Array<Persona>(body.count).fill(persona) };
     return { ok: true, status: 200, json: async () => json, text: async () => "" };
   };
@@ -61,7 +61,6 @@ test("pull sizes the audience, then draws in pages of up to 1,000 with the same 
     filters: { age_years: { min: 25, max: 34 } },
     count: 1500,
     seed: "s",
-    key: "k",
     send,
   });
   assert.equal(check.estimated_share, "about 5%");
@@ -76,4 +75,37 @@ test("pull sizes the audience, then draws in pages of up to 1,000 with the same 
       .every((c) => c.body.filters.age_years.min === 25 && c.body.exclude_sections.includes("body_and_appearance")),
   );
   assert.notEqual(calls[1].body.seed, calls[2].body.seed);
+});
+
+test("a draw that meets the day's limit keeps who it has and says why it stopped; one that starts past it is refused", async () => {
+  const message =
+    "This asks for 1,000 people and you have 300 left today. Ask for 300 or fewer, or try again at midnight UTC.";
+  const spent = JSON.stringify({
+    success: false,
+    error: { code: "PERSONA_QUOTA_EXCEEDED", message, details: { retry_after: "40000s" } },
+  });
+  /** PersonaGen with `left` pages of people to give. */
+  const serving = (left: number) => async (url: string) => {
+    if (url.endsWith("/validate")) return reply(200, { success: true, data: {} });
+    return left-- > 0 ? reply(200, { data: Array<Persona>(1000).fill(persona) }) : reply(429, spent);
+  };
+  const reply = (status: number, body: unknown) => ({
+    ok: status === 200,
+    status,
+    json: async () => body,
+    text: async () => String(body),
+  });
+  const asked = { country: "us", filters: {}, count: 3000, seed: "s" };
+  const { people, stopped } = await pull({ ...asked, send: serving(1) });
+  assert.equal(people.length, 1000);
+  assert.equal(stopped, `PersonaGen 429: ${message}`);
+  await assert.rejects(pull({ ...asked, send: serving(0) }), /300 left today/);
+});
+
+test("drawing can be turned off, and then asks PersonaGen nothing", async () => {
+  const argv = ["--country=uk", "--among=region=wales"];
+  await assert.rejects(
+    run(argv, { print: () => {}, sinks: [] }, { folder: ".", env: { PERSONAGEN_URL: "off" } }),
+    /off here/,
+  );
 });

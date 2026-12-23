@@ -279,7 +279,6 @@ test("an earlier run stands in only when nothing it depends on changed", () => {
     plugin: "p",
     people: { "uk.json": "h" },
     decision: { route: "google" } as SetupDecision,
-    personagenKey: false,
   };
   const c = { hash: "case" },
     old = { caseHash: "case" };
@@ -303,24 +302,21 @@ test("an earlier run stands in only when nothing it depends on changed", () => {
   ]);
 });
 
-test("sessions get every key but PersonaGen's; a no-key case gets none", () => {
+test("sessions get your keys and can't draw from PersonaGen; a no-key case gets no key", () => {
   const mine = scratch(),
     links = join(scratch(), "keys");
-  for (const f of ["gemini-key", "gemini-tier", "personagen-key"]) writeFileSync(join(mine, f), "x\n");
+  for (const f of ["gemini-key", "gemini-tier"]) writeFileSync(join(mine, f), "x\n");
   const base = {
     PATH: "/bin",
     GEMINI_API_KEY: "g",
     NXK_GEMINI_TIER: "Tier 1",
     CLAUDE_PLUGIN_OPTION_GEMINI_API_KEY: "o",
-    PERSONAGEN_API_KEY: "p",
-    NXK_PERSONAGEN_API_KEY: "q",
     NXK_CONFIG_DIR: mine,
   };
   const keyed = envFor({ tags: ["research"] }, base, keyFolder(base, "/nowhere", links));
   assert.equal(keyed.GEMINI_API_KEY, "g");
   assert.equal(keyed.NXK_GEMINI_TIER, "Tier 1");
-  assert.equal(keyed.PERSONAGEN_API_KEY, undefined);
-  assert.equal(keyed.NXK_PERSONAGEN_API_KEY, undefined);
+  assert.equal(keyed.PERSONAGEN_URL, "off");
   assert.equal(keyed.NXK_CONFIG_DIR, links);
   assert.equal(keyed.NXK_SCAN_BUDGET_USD, "1"); // the plugin's scan budget, set once as an owner would
   assert.deepEqual(readdirSync(links).sort(), ["gemini-key", "gemini-tier"]);
@@ -332,7 +328,7 @@ test("sessions get every key but PersonaGen's; a no-key case gets none", () => {
   assert.equal(env.GEMINI_API_KEY, undefined);
   assert.equal(env.CLAUDE_PLUGIN_OPTION_GEMINI_API_KEY, undefined);
   assert.equal(env.NXK_GEMINI_TIER, undefined);
-  assert.equal(env.PERSONAGEN_API_KEY, undefined);
+  assert.equal(env.PERSONAGEN_URL, "off");
   assert.equal(env.PATH, "/bin");
   assert.equal(env.NXK_SCAN_BUDGET_USD, undefined);
   assert.match(env.NXK_CONFIG_DIR ?? "", /nxk-evals-no-keys$/);

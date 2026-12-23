@@ -269,8 +269,8 @@ Every count says about how many real adults it stands for, scaled to the
 official adult population: the 16 in every 100 UK adults in the figure above
 are about 9,100,000 people. Each person in work also stands for their share of
 their employer, so a question whose buyer is a business is counted in firms,
-by industry, size and place. With a PersonaGen key, nxk draws extra people for
-a group too small to count well.
+by industry, size and place. For a group too small to count well,
+nxk can draw extra people from PersonaGen, which needs no key.
 
 Beside every count, a letter says where that fact comes from:
 

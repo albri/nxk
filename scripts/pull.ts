@@ -8,18 +8,17 @@
 //   node scripts/pull.ts --country=uk --among=... --check        size the audience only; nobody is drawn
 //
 //   --among   the audience, in the same form as the other tools: field=code|code, or field=low..high for a number
-//   --count   how many people to draw (default 2000; a free PersonaGen key allows 100,000 a month)
+//   --count   how many people to draw (default 2000; PersonaGen draws up to 10,000 a day for anyone)
 //   --seed    the draw's name, so the same command draws the same people (default from the audience)
 //   --out     where to save them (default .nxk/people-<country>-<seed>.json.gz)
 //
-// It needs a PersonaGen key (https://personagen.dev/signup): the plugin's personagen_api_key setting, PERSONAGEN_API_KEY
-// or the file ~/.config/nxk/personagen-key (decision-model.ts reads them all), never printed. PERSONAGEN_URL names another PersonaGen, such as a local one.
+// It needs no key. The audience's facts, the count and the seed are all it sends. PERSONAGEN_URL names another
+// PersonaGen, such as a local one, or is "off" to draw nobody (the evals, so that every run counts the same people).
 // Figures from these people are of the audience, not of adults: say so in the reply.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { argsOf, cli, usageExit, type Out, type RunContext } from "./cli.ts";
-import { PERSONAGEN_KEY_HOW, personagenKey } from "./decision-model.ts";
 import { openLog } from "./log.ts";
 import { loadMap, type CodedAs, type Field, type InterestAs, type JsonRow, type PeopleSource } from "./population.ts";
 
@@ -84,35 +83,52 @@ export function rowOf(fields: Field[], person: Persona): JsonRow {
   });
 }
 
+/** What PersonaGen says went wrong: nothing when the answer is not its JSON. */
+function errorOf(text: string): {
+  issues?: { field?: string; message?: string }[];
+  message?: string;
+  details?: { retry_after?: string };
+} {
+  try {
+    return JSON.parse(text)?.error ?? {};
+  } catch {
+    return {};
+  }
+}
+
 /**
  * PersonaGen's refusal, said plainly. A filter it cannot pull by ("interests is not a filter field for UK") is named,
  * with the way round it, rather than passed on as the API's JSON.
  */
 export function refusal(status: number, text: string): string {
-  let issues: { field?: string; message?: string }[] = [];
-  try {
-    issues = JSON.parse(text)?.error?.issues ?? [];
-  } catch {
-    // Not JSON: the text is passed on as it came.
-  }
+  const { issues = [], message } = errorOf(text);
   const said = issues.map((i) => [i.field, i.message].filter(Boolean).join(" ")).filter(Boolean);
   return said.length
     ? `PersonaGen cannot pull by this: ${said.join("; ")}. Pull by the other facts, and count this one among them with the people tool.`
-    : `PersonaGen ${status}: ${text.slice(0, 300)}`;
+    : `PersonaGen ${status}: ${message ?? text.slice(0, 300)}`;
 }
 
-/** Ask PersonaGen, waiting when it says to. `send` is fetch, or a stand-in for testing. Its answer is read as T. */
-async function ask<T>(send: Send, url: string, body: object, key: string | undefined): Promise<T> {
+/** The day's limit, which no short wait gets past. */
+class DaySpent extends Error {}
+/** The longest wait PersonaGen asks for that is worth sitting out, in seconds: its limit by the minute, not by the day. */
+const WORTH_WAITING = 90;
+
+/**
+ * Ask PersonaGen, waiting when it says to, unless that is until tomorrow. `send` is fetch, or a stand-in for testing.
+ * Its answer is read as T.
+ */
+async function ask<T>(send: Send, url: string, body: object): Promise<T> {
   for (let attempt = 0; attempt < 30; attempt++) {
     const response = await send(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Accept-Encoding": "gzip", ...(key ? { "X-API-Key": key } : {}) },
+      headers: { "Content-Type": "application/json", "Accept-Encoding": "gzip" },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(120000),
     });
     if (response.status === 429) {
       const text = await response.text();
-      const seconds = Math.min(70, Number(/Retry in (\d+) seconds/.exec(text)?.[1]) || 15);
+      const seconds = Number.parseInt(errorOf(text).details?.retry_after ?? "", 10) || 15;
+      if (seconds > WORTH_WAITING) throw new DaySpent(refusal(429, text));
       await new Promise((done) => setTimeout(done, (seconds + 1) * 1000));
       continue;
     }
@@ -128,52 +144,52 @@ export type Send = (
   init: { method: string; headers: Record<string, string>; body: string; signal: AbortSignal },
 ) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown>; text: () => Promise<string> }>;
 
-/** A draw from PersonaGen: whom, how many, under what name, and the key, the server and how to send. */
+/** A draw from PersonaGen: whom, how many, under what name, and the server and how to send. */
 export interface PullRequest {
   country: string;
   filters: Filters;
   count: number;
   seed: string;
-  key?: string;
   base?: string;
   send?: Send;
   /** Size the audience only. */
   checkOnly?: boolean;
 }
 
-/** Size the audience, then draw it: the sizing, and the raw personas ([] with `checkOnly`). */
+/**
+ * Size the audience, then draw it: the sizing, and the raw personas ([] with `checkOnly`). If the day's limit comes
+ * partway, it keeps who it has and `stopped` says why.
+ */
 export async function pull({
   country,
   filters,
   count,
   seed,
-  key,
   base = "https://api.personagen.dev",
   send = fetch,
   checkOnly = false,
-}: PullRequest): Promise<{ check: Sizing; people: Persona[] }> {
-  const check = await ask<Sizing>(
-    send,
-    `${base}/${country}/personas/validate`,
-    { count: Math.min(count, 1000), seed, filters },
-    key,
-  );
+}: PullRequest): Promise<{ check: Sizing; people: Persona[]; stopped?: string }> {
+  const { data: check } = await ask<{ data: Sizing }>(send, `${base}/${country}/personas/validate`, {
+    count: Math.min(count, 1000),
+    seed,
+    filters,
+  });
   if (checkOnly) return { check, people: [] };
   const people: Persona[] = [];
   for (let page = 1; people.length < count; page++) {
-    const answer = await ask<{ data?: Persona[] }>(
-      send,
-      `${base}/${country}/personas`,
-      {
+    try {
+      const answer = await ask<{ data?: Persona[] }>(send, `${base}/${country}/personas`, {
         count: Math.min(1000, count - people.length),
         seed: `${seed}-${page}`,
         filters,
         exclude_sections: ["body_and_appearance"],
-      },
-      key,
-    );
-    if (!answer.data?.length) break;
-    people.push(...answer.data);
+      });
+      if (!answer.data?.length) break;
+      people.push(...answer.data);
+    } catch (error) {
+      if (error instanceof DaySpent && people.length) return { check, people, stopped: error.message };
+      throw error;
+    }
   }
   return { check, people };
 }
@@ -181,21 +197,17 @@ export async function pull({
 export async function run(argv: string[], out: Out, { folder, env = process.env }: RunContext): Promise<void> {
   const { flags } = argsOf(argv);
   if (!["uk", "us"].includes(flags.country) || !flags.among) throw usageExit(import.meta.url, out, argv);
-  const key = personagenKey(env)?.key;
-  if (!key)
-    throw new Error(
-      `No PersonaGen key: ${PERSONAGEN_KEY_HOW}. Without one, the 200,000 people shipped with nxk are used.`,
-    );
+  if (env.PERSONAGEN_URL === "off")
+    throw new Error("Drawing more people is off here (PERSONAGEN_URL). Count on the 200,000 people shipped with nxk.");
   const log = openLog("pull", argv, out);
   const filters = filtersOf(flags.among);
-  const count = Math.min(20000, Number(flags.count ?? 2000));
+  const count = Math.min(10000, Number(flags.count ?? 2000));
   const seed = flags.seed || `nxk-${flags.among.replace(/[^a-z0-9]+/gi, "-").slice(0, 40)}`;
-  const { check, people } = await pull({
+  const { check, people, stopped } = await pull({
     country: flags.country,
     filters,
     count,
     seed,
-    key,
     base: env.PERSONAGEN_URL || undefined,
     checkOnly: "check" in flags,
   });
@@ -225,6 +237,7 @@ export async function run(argv: string[], out: Out, { folder, env = process.env 
       JSON.stringify({ country: flags.country, source, fields: map.fields.map((field) => field.path), people: rows }),
     ),
   );
+  if (stopped) log.line(`Stopped at ${rows.length} of the ${count} asked for. ${stopped}`);
   log.line(`Saved ${rows.length} people, all in this audience, to ${saved}.`);
   log.line(
     `Use them as people_file ${saved} (people, sweep, terms, probe) or "people" in suggest's suggestions. Every figure is then of this audience, not of adults.`,

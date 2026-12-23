@@ -709,7 +709,7 @@ export const BUILD: NxkTool[] = [
     annotations: { openWorldHint: true },
     description: [
       "When an audience leaves fewer than a few hundred generated people, draw more of them from PersonaGen,",
-      "all in the audience (needs a PersonaGen key; check: true sizes it without drawing).",
+      "all in the audience (up to 10,000 a day, no key; check: true sizes it without drawing).",
       "Then pass the file it names as people_file to people, sweep, terms and probe,",
       'or as "people" in suggest\'s suggestions. Figures from them are of that audience, not of adults.',
     ].join(" "),

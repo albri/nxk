@@ -1,5 +1,5 @@
 // Counting for suggest.ts: the audience, each of the owner's terms, each option, and the groups a probe can name.
-import { biggerDraw } from "./decision-model.ts";
+import { BIGGER_DRAW } from "./decision-model.ts";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { per100, shorten, unbracketed } from "./format.ts";
@@ -175,13 +175,7 @@ export const maskOf = (positions: Iterable<number>, n: number): Uint8Array => {
  */
 export function weightedAudience(
   log: Log,
-  {
-    spec,
-    product,
-    fields,
-    everyone,
-    env,
-  }: { spec: SuggestionsSpec; product: Product; fields: Field[]; everyone: Row[]; env: NodeJS.ProcessEnv },
+  { spec, product, fields, everyone }: { spec: SuggestionsSpec; product: Product; fields: Field[]; everyone: Row[] },
 ): WeightedAudience {
   const amongText = spec.among || product.audience?.among || "";
   const among = conditionsOf(fields, amongText ? String(amongText).split(",") : []);
@@ -215,7 +209,7 @@ export function weightedAudience(
   const ofCustomers = (members: Uint8Array) => (w ? 100 * weightedShare(w, members) : null);
   if (audience.length < 300)
     log.line(
-      `Only ${audience.length} people in the audience: figures are rough (a figure of 10 in 100 is give or take ${giveOrTake(0.1, audience.length)}). ${biggerDraw(env)}`,
+      `Only ${audience.length} people in the audience: figures are rough (a figure of 10 in 100 is give or take ${giveOrTake(0.1, audience.length)}). ${BIGGER_DRAW}`,
     );
   return { audience, whom, w, ofCustomers };
 }

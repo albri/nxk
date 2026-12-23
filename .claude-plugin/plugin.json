@@ -1,7 +1,7 @@
 {
   "name": "nxk",
   "displayName": "nxk",
-  "version": "0.10.5",
+  "version": "0.10.6",
   "description": "Research on people for Claude: who would want something, how many of them there are, where they live, and every breakdown, counted on 200,000 made-up adults a country (UK and US) from PersonaGen, matched to official statistics. /nxk:research puts your question to the whole country and returns findings; /nxk:look has a second look at a page, policy, letter or plan and comes back with at most three points worth considering; /nxk:meet draws a few of the people behind a count, as cards of their own facts. Every figure says where it came from.",
   "author": {
     "name": "Alex Bristow"
@@ -74,14 +74,6 @@
       "description": "Optional: the most nxk may spend on scans for one request without asking you first, such as 0.50. Empty: it asks before every paid scan.",
       "required": false,
       "default": ""
-    },
-    "personagen_api_key": {
-      "type": "string",
-      "title": "PersonaGen key",
-      "description": "Optional: lets people_pull draw more people for an audience too narrow for the 200,000 shipped.",
-      "sensitive": true,
-      "required": false,
-      "default": ""
     }
   },
   "mcpServers": {
@@ -98,7 +90,6 @@
         "NXK_OPENROUTER_API_KEY": "${user_config.openrouter_api_key}",
         "NXK_TYPESAFE_API_KEY": "${user_config.typesafe_api_key}",
         "NXK_DECISION_MODEL": "${user_config.decision_model}",
-        "NXK_PERSONAGEN_API_KEY": "${user_config.personagen_api_key}",
         "NXK_SCAN_BUDGET": "${user_config.scan_budget}"
       }
     }

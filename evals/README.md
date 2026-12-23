@@ -85,8 +85,8 @@ Each case is a real Claude Code session (`claude -p`) in a fresh folder built by
 so your own plugins and skills stay out, and this repository loaded with `--plugin-dir`. Every case runs on one setup,
 `SESSION` in `cases.ts`: Claude Code's own default model with every built-in tool in auto mode, where a classifier
 approves or blocks each action as a careful person would, up to 80 turns and 40 minutes, with nxk's tools approved.
-What auto mode blocked is kept with each run. Sessions get your decision-model key but not a PersonaGen key, so every
-count comes from the people shipped in `maps/`, and nxk's `scan_budget` is set to one dollar, as an owner would set it
+What auto mode blocked is kept with each run. Sessions get your decision-model key but can't draw from PersonaGen, so
+every count comes from the people shipped in `maps/`, and nxk's `scan_budget` is set to one dollar, as an owner would set it
 once.
 
 Before the first session, a run:
