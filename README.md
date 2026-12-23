@@ -223,14 +223,14 @@ each check in full, and each can be run again from this repository.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/evidence-dark.svg">
-    <img src="assets/evidence-light.svg" alt="Checked against published figures. The people match the survey they're built from: 23 of 23 counts on nxk's made-up US adults within 2 points of 200,000 real adults in the Census Bureau's 2024 survey. The largest gap: 0.7 points. The decision model knows who leans which way: 95 in 100 differences between groups, on 22 questions from official surveys, put the right way round: 327 of 345. Scans point the right way on real products: 90 in 100 differences in who uses 32 existing products, from social apps to premium bonds, put the right way round in nxk's own words: 560 of 622. The census check is drawn as each count against the real one, all on the line where they agree; the other two as 100 squares, 95 and 90 of them in colour.">
+    <img src="assets/evidence-light.svg" alt="Checked against published figures. The people match the survey they're built from: 23 of 23 counts on nxk's made-up US adults within 2 points of 200,000 real adults in the Census Bureau's 2024 survey. The largest gap: 0.6 points. The decision model knows who leans which way: 95 in 100 differences between groups, on 22 questions from official surveys, put the right way round: 327 of 345. Scans point the right way on real products: 90 in 100 differences in who uses 32 existing products, from social apps to premium bonds, put the right way round in nxk's own words: 560 of 622. The census check is drawn as each count against the real one, all on the line where they agree; the other two as 100 squares, 95 and 90 of them in colour.">
   </picture>
 </p>
 
 - **The people match the survey they're built from.** On 23 counts, from renters to people with
   no car, nxk's made-up US adults came within 2 points of 200,000 real adults
   from the Census Bureau's 2024 American Community Survey: all 23, the largest
-  gap 0.7 points. [evals/real-us/](evals/real-us/)
+  gap 0.6 points. [evals/real-us/](evals/real-us/)
 - **The decision model knows who leans which way.** Twenty-two questions from
   official surveys (the Federal Reserve, the US National Center for Health
   Statistics, the ONS, the Food Standards Agency and others), each published

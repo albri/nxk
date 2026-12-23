@@ -82,10 +82,11 @@ missing. The run stops before it would pass `--max-usd`.
 Run on 19 November 2026: Gemini Decision 1 through Google's Decisions API.
 1,970 questions in 174 requests, 325,973 tokens, USD 0.033 (Google reports
 tokens, not cost: tokens at the published USD 0.10 a million). Scores are in
-[results-2026-11-22.json](results-2026-11-22.json), read with each group's
-values weighted by their share of PersonaGen 4.0.4's people. On the people of
-18 November ([results-2026-11-19.json](results-2026-11-19.json)) every total
-was the same.
+[results-2026-12-23.json](results-2026-12-23.json), read with each group's
+values weighted by their share of the people nxk ships, last rebuilt for the
+US on 23 December. On the people shipped before
+([results-2026-11-19.json](results-2026-11-19.json),
+[results-2026-11-22.json](results-2026-11-22.json)) every total was the same.
 
 | | |
 | --- | ---: |
@@ -163,5 +164,6 @@ saved answers were not kept, so it cannot be scored again here.
 | [run.ts](run.ts) | Plans, sends, saves and scores. |
 | [run.test.ts](run.test.ts) | The scoring on a toy study, the request form, and the plan's counts. |
 | [answers.jsonl](answers.jsonl) | Every answer: study, fact, option order, probabilities in the study's option order, model, and cost on each request's first line. |
-| [results-2026-11-22.json](results-2026-11-22.json) | The scores of the run above, on the people nxk ships. |
+| [results-2026-12-23.json](results-2026-12-23.json) | The scores of the run above, on the people nxk ships. |
+| [results-2026-11-22.json](results-2026-11-22.json) | The same answers scored on the people of 22 November. |
 | [results-2026-11-19.json](results-2026-11-19.json) | The same answers scored on the people of 18 November. |

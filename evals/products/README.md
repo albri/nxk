@@ -64,7 +64,7 @@ higher published figure has the higher figure in the scan.
 
 Asked on 19 November 2026, with Google's decision model, `gemini-decision-1`,
 through Google's Decisions API, for USD 0.022, and scored on 22 November on
-the people nxk ships now (PersonaGen 4.0.4): **560 of 622 pairs right
+the UK people nxk ships (PersonaGen 4.0.4): **560 of 622 pairs right
 (90%)**. On the people of 18 November the same answers gave 559: one age pair
 changed.
 

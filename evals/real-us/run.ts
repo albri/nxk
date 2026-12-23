@@ -7,7 +7,8 @@
 //   node evals/real-us/run.ts --real=<people file> --made-up=<people file> --out=<results.json> --checked=2026-11-17
 //
 //   --real     real US adults in nxk's people-file format (packed like maps/us-people.bin.gz, or JSON as
-//              scripts/pull.ts writes it), drawn so that they stand for all adults
+//              scripts/pull.ts writes it), drawn so that they stand for all adults; or the results file of an earlier
+//              run, whose real shares are used again: the real adults stay the same when the made-up ones are redrawn
 //   --made-up  the made-up people (default: the US people shipped in maps/)
 //   --out      where to write the shares (default: results-<checked>.json beside this file)
 //   --checked  the date the results carry (default: today)
@@ -62,6 +63,26 @@ interface ResultRow extends Partial<Omit<Verdict, "verdict">> {
   verdict?: Verdict["verdict"] | "unusable";
   why?: string;
   steps?: { after: string; made_up: number; real: number | undefined }[];
+}
+
+/** What this file uses of an earlier results file: what it says of its real adults, and their share for each count. */
+interface Saved {
+  real: Record<string, unknown>;
+  results: ResultRow[];
+}
+
+/** The real side of an earlier run, or null when the file is not a results file. */
+export function savedReal(text: string): Saved | null {
+  if (!text.startsWith("{")) return null;
+  const file = JSON.parse(text);
+  return Array.isArray(file.results) && file.real ? { real: file.real, results: file.results } : null;
+}
+
+/** A count's real share in an earlier run, which must have run the very same count. */
+export function savedShare(saved: Saved, count: Count): Share {
+  const row = saved.results.find((r) => r.id === count.id && r.run === count.run);
+  if (row?.real === undefined) throw new Error(`The earlier run has no real share for ${count.id}`);
+  return { share: row.real, steps: row.steps?.map((step) => ({ after: step.after, share: step.real as number })) };
 }
 
 /** The counts in counts.txt: blocks of "key: value" lines, one block a count, separated by blank lines. */
@@ -166,20 +187,23 @@ export function main(argv: string[]): void {
   const real = resolve(flags.real);
   const out = resolve(flags.out || resolve(HERE, `results-${checked}.json`));
   const counts = readCounts(readFileSync(resolve(HERE, "counts.txt"), "utf8"));
-  const sides = { made_up: describe(made), real: describe(real) };
-  for (const side of Object.values(sides)) if (side.file.country !== "us") throw new Error("Both files must be US");
+  const saved = real.endsWith(".json") ? savedReal(readFileSync(real, "utf8")) : null;
+  const madeUp = describe(made),
+    realFile = saved ? null : describe(real);
+  for (const side of [madeUp, realFile])
+    if (side && side.file.country !== "us") throw new Error("Both files must be US");
   // The real file's own location is never written: it stays where the real records are.
   const madeAbout = {
-    ...sides.made_up.about,
+    ...madeUp.about,
     path: relative(ROOT, made).startsWith("..") ? null : relative(ROOT, made),
   };
-  const { sha256, ...realAbout } = sides.real.about;
+  const { sha256, ...realAbout }: Record<string, unknown> = saved ? saved.real : realFile!.about;
 
   const results = counts.map((count) => {
     const row: ResultRow = { id: count.id, what: count.what, run: count.run };
     try {
       const m = runCount(count, made),
-        r = runCount(count, real);
+        r = saved ? savedShare(saved, count) : runCount(count, real);
       Object.assign(row, { made_up: m.share, real: r.share }, verdict(m.share, r.share));
       if (m.steps) {
         // The same count ran on both files, so the real one has its steps too.
