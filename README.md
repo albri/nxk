@@ -32,6 +32,12 @@ would want something, how many of them there are, where they live, and every
 breakdown in between. Each answer is counted on 200,000 people built to match
 official statistics, and every figure says where it came from.**
 
+> **nxk is an experiment.** I built it in 2026 to see how far research on
+> people could go with simulated people and a decision model. It works, and
+> the evidence below stands, but newer Claude models now do part of its job on
+> their own, and I've moved on to other things.
+> [What I learned](#what-i-learned) says what changed.
+
 nxk is a plugin for Claude. It gives Claude 200,000 made-up adults for the UK
 and 200,000 for the US, and tools to count them and put questions to them.
 [PersonaGen](https://personagen.dev) built them so that, as a group, they match
@@ -299,11 +305,12 @@ shows the cost before it sends anything and stops at a limit you set.
 <details>
 <summary>Why not just ask Claude who would want it?</summary>
 
-Claude can tell you who it thinks would want something. What it cannot do is
-count. nxk's answers come from 200,000 people with 150 facts each, so every
-finding has a size, a place and a breakdown: how many of a group live where
-you sell, how a lean splits by age within income, how many firms of a given
-size there are, and which big groups nothing suits.
+For the size of one group, you can. Newer Claude models put a number on a
+group more closely than nxk's people do ([What I learned](#what-i-learned)).
+What nxk gives you is a count you can run again and take apart: how many of a
+group live where you sell, how a lean splits by age within income, how many
+firms of a given size there are, and which big groups nothing suits. Every
+figure also says where it came from.
 
 </details>
 
@@ -335,6 +342,41 @@ members, and every count is made among them. If you know your customers'
 shares (how many are over 65, say), nxk weights its counts to match.
 
 </details>
+
+## What I learned
+
+**Claude caught up at counting.** I built nxk believing that a model on its
+own couldn't say how many people fit a description. In December 2026 I
+checked that on 240 groups of three to five facts, such as women with no car
+who didn't finish high school, against about 3 million anonymised records of
+real people. This is how many times too big or too small the typical answer
+was:
+
+| | US | England and Wales |
+| --- | --- | --- |
+| Claude Haiku 4.5, October 2025 | 1.80 | 3.21 |
+| Claude Opus 4.5, November 2025 | 1.43 | 1.43 |
+| **nxk's 200,000 people** | **1.31** | **1.34** |
+| Claude Opus 4.6, February 2026 | 1.28 | 1.25 |
+| Claude Opus 5.6, December 2026 | 1.12 | 1.10 |
+
+Opus 4.6 was already slightly ahead months before nxk came out, so the belief
+was out of date before I tested it.
+
+**A reminder can beat a method.** I asked Claude Opus 5.6 for launch plans for
+24 real launches that had overlooked 62 things between them. Left alone, it
+caught 43. With one sentence added, "Think about who this won't work for.", it
+caught 57. With 250 words of method, it caught 51.
+
+**Knowing the numbers isn't the same as using them.** Asked to make people up,
+Claude still exaggerates: Opus 5.6 made 9 of 16 links between facts at least
+1.5 times too strong, such as the one between being out of work and living in
+social housing. [PersonaGen](https://personagen.dev), which builds its people
+from published figures, was close on 15 of the 16.
+
+Mostly, nxk was fun to build. Getting 200,000 people to agree with a census,
+answer in seconds and never pass on a figure without a source was the hard
+part, and the part I'd do again.
 
 ## More
 
