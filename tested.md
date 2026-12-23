@@ -5,10 +5,11 @@ country, built by [PersonaGen](https://personagen.dev) to match official
 statistics, and scans through a decision model. Each is checked here against
 figures published by statistics offices and regulators.
 
-- **The people match the census.** All 23 US counts came within 2 points of
+- **The people match the survey they're built from.** All 23 US counts came within 2 points of
   200,000 real adults in the Census Bureau's 2024 survey, the largest gap 0.7
   points (section 1).
-- **The decision model knows who leans which way.** On 22 official surveys,
+- **The decision model knows who leans which way.** On 22 questions from six
+  official surveys,
   asked one fact at a time, it put 327 of 345 published differences between
   groups the right way round: 95% (section 2).
 - **Scans hold up on real products.** On 32 existing products and 622
@@ -30,7 +31,7 @@ figures published by statistics offices and regulators.
   made-up person an answer built from all their facts. It says which groups
   are more likely to want something.
 
-## 1. The people match the census
+## 1. The people match the survey they're built from
 
 On 22 November 2026, 23 of nxk's counts were run twice with nxk's own
 command. One run used the 200,000 made-up US adults that nxk ships, from

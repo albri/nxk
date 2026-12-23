@@ -34,9 +34,8 @@ official statistics, and every figure says where it came from.**
 
 > **nxk is an experiment.** I built it in 2026 to see how far research on
 > people could go with simulated people and a decision model. It works, and
-> the evidence below stands, but newer Claude models now do part of its job on
-> their own, and I've moved on to other things.
-> [What I learned](#what-i-learned) says what changed.
+> the code is here to use, but I'm no longer adding to it.
+> [What I learned](#what-i-learned) says what building it taught me.
 
 nxk is a plugin for Claude. It gives Claude 200,000 made-up adults for the UK
 and 200,000 for the US, and tools to count them and put questions to them.
@@ -46,7 +45,7 @@ use and more. So if about 22 in every 100 of them are retired and free on
 weekday mornings, about 22 in every 100 real adults are too.
 
 A model asked directly can tell you who it thinks would want something. nxk
-counts them. Every finding comes with its size in real adults or firms, its
+adds a count you can run again and break down. Every finding comes with its size in real adults or firms, its
 place, its breakdown by any of 150 facts, and the big groups nothing serves.
 Not only "younger people", but private renters under 35 in the North West who
 work shifts. Not only "small firms", but how many firms of 10 to 49 staff
@@ -224,11 +223,11 @@ each check in full, and each can be run again from this repository.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/evidence-dark.svg">
-    <img src="assets/evidence-light.svg" alt="Checked against published figures. The people match the census: 23 of 23 counts on nxk's made-up US adults within 2 points of 200,000 real adults in the Census Bureau's 2024 survey. The largest gap: 0.7 points. The decision model knows who leans which way: 95 in 100 differences between groups in 22 official surveys put the right way round: 327 of 345. Scans point the right way on real products: 90 in 100 differences in who uses 32 existing products, from social apps to premium bonds, put the right way round in nxk's own words: 560 of 622. The census check is drawn as each count against the real one, all on the line where they agree; the other two as 100 squares, 95 and 90 of them in colour.">
+    <img src="assets/evidence-light.svg" alt="Checked against published figures. The people match the survey they're built from: 23 of 23 counts on nxk's made-up US adults within 2 points of 200,000 real adults in the Census Bureau's 2024 survey. The largest gap: 0.7 points. The decision model knows who leans which way: 95 in 100 differences between groups, on 22 questions from official surveys, put the right way round: 327 of 345. Scans point the right way on real products: 90 in 100 differences in who uses 32 existing products, from social apps to premium bonds, put the right way round in nxk's own words: 560 of 622. The census check is drawn as each count against the real one, all on the line where they agree; the other two as 100 squares, 95 and 90 of them in colour.">
   </picture>
 </p>
 
-- **The people match the census.** On 23 counts, from renters to people with
+- **The people match the survey they're built from.** On 23 counts, from renters to people with
   no car, nxk's made-up US adults came within 2 points of 200,000 real adults
   from the Census Bureau's 2024 American Community Survey: all 23, the largest
   gap 0.7 points. [evals/real-us/](evals/real-us/)
@@ -259,8 +258,8 @@ run.
 [PersonaGen](https://personagen.dev) is my persona generator. It made the
 200,000 people for each country, and they ship inside the plugin. Each person
 has 150 facts, from their region and local area to their work, money, home,
-health, habits and attitudes, and each makes sense on their own: their age,
-work, income, home and health fit together. The whole group matches the
+health, habits and attitudes, built so that their age, work, income, home and
+health fit together. The whole group matches the
 country: the share of renters, of shift workers, of people who have never
 used the internet, of people who could not pay an unexpected bill. Doing both
 at once is the hard part.
@@ -269,8 +268,8 @@ Every count says about how many real adults it stands for, scaled to the
 official adult population: the 16 in every 100 UK adults in the figure above
 are about 9,100,000 people. Each person in work also stands for their share of
 their employer, so a question whose buyer is a business is counted in firms,
-by industry, size and place. For a group too small to count well,
-nxk can draw extra people from PersonaGen, which needs no key.
+by industry, size and place. For a group too small to count well, nxk
+can draw extra people from PersonaGen, which needs no key.
 
 Beside every count, a letter says where that fact comes from:
 
@@ -305,9 +304,8 @@ shows the cost before it sends anything and stops at a limit you set.
 <details>
 <summary>Why not just ask Claude who would want it?</summary>
 
-For the size of one group, you can. Newer Claude models put a number on a
-group more closely than nxk's people do ([What I learned](#what-i-learned)).
-What nxk gives you is a count you can run again and take apart: how many of a
+You can, and newer Claude models are good at sizing a single group. nxk adds a
+count you can run again and take apart: how many of a
 group live where you sell, how a lean splits by age within income, how many
 firms of a given size there are, and which big groups nothing suits. Every
 figure also says where it came from.
@@ -328,7 +326,7 @@ rent, work shifts and have no smartphone, which no single table shows.
 <summary>Can a model really say how people would react?</summary>
 
 It can say which way groups lean, which is what nxk asks of it. Against 22
-official surveys, the decision model put 95 in every 100 differences between
+questions from six official surveys, the decision model put 95 in every 100 differences between
 groups the right way round, and against 32 existing products the scan put the
 group that really uses each more ahead in 90 in every 100.
 
@@ -345,38 +343,23 @@ shares (how many are over 65, say), nxk weights its counts to match.
 
 ## What I learned
 
-**Claude caught up at counting.** I built nxk believing that a model on its
-own couldn't say how many people fit a description. In December 2026 I
-checked that on 240 groups of three to five facts, such as women with no car
-who didn't finish high school, against about 3 million anonymised records of
-real people. This is how many times too big or too small the typical answer
-was:
+**How a question is asked can matter more than which model answers it.** Told
+they had seen an advert, the made-up people leaned young. Asked where they
+would be after a year of the thing being on offer, they lined up with the
+published figures far more often, so that is how a scan asks.
 
-| | US | England and Wales |
-| --- | --- | --- |
-| Claude Haiku 4.5, October 2025 | 1.80 | 3.21 |
-| Claude Opus 4.5, November 2025 | 1.43 | 1.43 |
-| **nxk's 200,000 people** | **1.31** | **1.34** |
-| Claude Opus 4.6, February 2026 | 1.28 | 1.25 |
-| Claude Opus 5.6, December 2026 | 1.12 | 1.10 |
+**A tool like this helps most when it is asked for.** nxk first read every piece
+of work as Claude finished it. Advice nobody had asked for only drew level
+with Claude's own, so now it waits for a question.
 
-Opus 4.6 was already slightly ahead months before nxk came out, so the belief
-was out of date before I tested it.
+**The models moved fast.** Newer Claude models do part of nxk's job on their
+own, and I've moved on to other things. Making up a realistic crowd is still
+something they find hard: asked for one, they exaggerate how strongly facts go
+together. [PersonaGen](https://personagen.dev) builds its people from published
+figures instead.
 
-**A reminder can beat a method.** I asked Claude Opus 5.6 for launch plans for
-24 real launches that had overlooked 62 things between them. Left alone, it
-caught 43. With one sentence added, "Think about who this won't work for.", it
-caught 57. With 250 words of method, it caught 51.
-
-**Knowing the numbers isn't the same as using them.** Asked to make people up,
-Claude still exaggerates: Opus 5.6 made 9 of 16 links between facts at least
-1.5 times too strong, such as the one between being out of work and living in
-social housing. [PersonaGen](https://personagen.dev), which builds its people
-from published figures, was close on 15 of the 16.
-
-Mostly, nxk was fun to build. Getting 200,000 people to agree with a census,
-answer in seconds and never pass on a figure without a source was the hard
-part, and the part I'd do again.
+Mostly, nxk was fun to build. Counting any group in seconds and never passing
+on a figure without a source was the hard part, and the part I'd do again.
 
 ## More
 

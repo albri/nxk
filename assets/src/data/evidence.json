@@ -5,7 +5,7 @@
   "rows": [
     {
       "icon": "people",
-      "head": "The people match the census",
+      "head": "The people match the survey they're built from",
       "big": "{matched} of {counted}",
       "text": "counts on nxk's made-up US adults within 2 points of 200,000 real adults in the Census Bureau's 2024 survey. The largest gap: {largest} points.",
       "axis": ["real share", "made-up"],
@@ -15,7 +15,7 @@
       "icon": "scan",
       "head": "The decision model knows who leans which way",
       "big": "{in100} in 100",
-      "text": "differences between groups in 22 official surveys put the right way round: {right} of {of}.",
+      "text": "differences between groups, on 22 questions from official surveys, put the right way round: {right} of {of}.",
       "link": "evals/surveys/"
     },
     {

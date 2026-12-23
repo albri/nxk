@@ -221,7 +221,7 @@ test, in a few lines (guide topic reply: under about 400 words in all).
 
 How far it has been checked:
 
-- Against 22 official surveys, asking about one fact at a time pointed the
+- Against 22 questions from six official surveys, asking about one fact at a time pointed the
   right way on 95% of 345 real differences between groups (329 on 12
   November, 327 when rerun on 19 November in the form the scan sends) and kept
   about nine-tenths of their size (0.94, 0.88). The questions, sources and
