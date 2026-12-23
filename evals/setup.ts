@@ -5,19 +5,17 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, unlinkSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { decisionSetup, personagenKey, type RoutedSetup } from "../scripts/decision-model.ts";
+import { decisionSetup, type RoutedSetup } from "../scripts/decision-model.ts";
 import { filesIn, HERE, hash, NXK_AGENTS, SESSION, type Case, type CaseMeta, type Session } from "./cases.ts";
 import { entriesOf, type Entry } from "./lib.ts";
 
 export const ROOT = resolve(HERE, "..");
-// Sessions draw only from the people shipped in maps/: a PersonaGen key would let people_pull draw from the hosted
-// API, which is paid for and differs from run to run. So their key folder (NXK_CONFIG_DIR) holds links to your key
-// files, all but personagen-key, and no PersonaGen key variable reaches them. A case tagged no-key checks what nxk
+// Sessions draw only from the people shipped in maps/: people_pull draws from the hosted API, whose people change with
+// its releases, so PERSONAGEN_URL turns it off. Their key folder (NXK_CONFIG_DIR) holds links to your key files. A case tagged no-key checks what nxk
 // does with no decision-model key either: its key folder is empty and no key variable reaches it. (`claude plugin
 // eval` gives no key at all.)
 export const KEY_VARS =
-  /^(NXK_|CLAUDE_PLUGIN_OPTION_|GEMINI_API_KEY$|AI_GATEWAY_API_KEY$|OPENROUTER_API_KEY$|TYPESAFE_API_KEY$|PERSONAGEN_API_KEY$)/;
-const PERSONAGEN_VARS = /^(NXK_PERSONAGEN_API_KEY|CLAUDE_PLUGIN_OPTION_PERSONAGEN_API_KEY|PERSONAGEN_API_KEY)$/;
+  /^(NXK_|CLAUDE_PLUGIN_OPTION_|GEMINI_API_KEY$|AI_GATEWAY_API_KEY$|OPENROUTER_API_KEY$|TYPESAFE_API_KEY$)/;
 // Every session and judge: no claude.ai connectors (they can act on your accounts and are not part of what is
 // measured), no auto memory (a session would write notes under ~/.claude that nothing measured asked for), and Claude
 // Code does not update itself while a run is going.
@@ -27,25 +25,26 @@ export const QUIET = {
   CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1",
 };
 
-/** A folder of links to the key files in yours (NXK_CONFIG_DIR or ~/.config/nxk), all but the PersonaGen key. */
+/** A folder of links to the key files in yours (NXK_CONFIG_DIR or ~/.config/nxk). */
 export function keyFolder(base = process.env, home = homedir(), at = join(tmpdir(), "nxk-evals-keys")): string {
   const from = String(base.NXK_CONFIG_DIR ?? "").trim() || join(home, ".config", "nxk");
   mkdirSync(at, { recursive: true });
-  for (const f of readdirSync(at)) if (!existsSync(join(from, f)) || f === "personagen-key") unlinkSync(join(at, f));
+  for (const f of readdirSync(at)) if (!existsSync(join(from, f))) unlinkSync(join(at, f));
   for (const f of existsSync(from) ? readdirSync(from) : [])
-    if (f !== "personagen-key" && !existsSync(join(at, f))) symlinkSync(join(from, f), join(at, f));
+    if (!existsSync(join(at, f))) symlinkSync(join(from, f), join(at, f));
   return at;
 }
 /**
- * A session's environment: yours without the PersonaGen key (without any key, for a case tagged no-key), with its own
- * key folder and scan budget.
+ * A session's environment: yours (without any key, for a case tagged no-key), with no drawing from PersonaGen, and its
+ * own key folder and scan budget.
  */
 export function envFor(meta: Pick<CaseMeta, "tags">, base = process.env, keys = keyFolder(base)): NodeJS.ProcessEnv {
   const noKey = (meta.tags ?? []).includes("no-key");
-  const kept = Object.entries(base).filter(([k]) => !(noKey ? KEY_VARS : PERSONAGEN_VARS).test(k));
+  const kept = Object.entries(base).filter(([k]) => !noKey || !KEY_VARS.test(k));
   return {
     ...Object.fromEntries(kept),
     ...QUIET,
+    PERSONAGEN_URL: "off",
     NXK_CONFIG_DIR: noKey ? join(tmpdir(), "nxk-evals-no-keys") : keys,
     // The plugin's own setting reaches the server as NXK_SCAN_BUDGET (empty here); this is the variable it falls back to.
     ...(noKey ? {} : { NXK_SCAN_BUDGET_USD: String(SESSION.scanBudget) }),
@@ -166,8 +165,6 @@ export interface Setup {
   claude: string;
   node: string;
   decision: SetupDecision;
-  /** Whether a PersonaGen key is set (sessions never get it). */
-  personagenKey: boolean;
   sessions: Session;
   /** The model ID the sessions are pinned to. */
   sessionModel: string;
@@ -254,7 +251,6 @@ export function setupOf(
           usdPerMillion: d.usdPerMillion,
         }
       : { route: null, reason: d.reason },
-    personagenKey: Boolean(personagenKey(env, home)),
     sessions: SESSION,
     sessionModel: sessionModel ?? SESSION.model ?? "Claude Code's default",
     session: hash(JSON.stringify(SESSION), KEY_VARS.source, JSON.stringify(QUIET), code.session ?? ""),
@@ -267,10 +263,9 @@ export function setupOf(
  * What unlike compares of two setups. An earlier one is read from its results, which may be older than the pinned
  * session model.
  */
-export type Compared = Pick<
-  Setup,
-  "claude" | "session" | "judge" | "owner" | "plugin" | "people" | "decision" | "personagenKey"
-> & { sessionModel?: string };
+export type Compared = Pick<Setup, "claude" | "session" | "judge" | "owner" | "plugin" | "people" | "decision"> & {
+  sessionModel?: string;
+};
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 /** Why an earlier run cannot stand for this one: nothing when it can. */
@@ -291,8 +286,7 @@ export function unlike(
   if (!same(then.owner ?? null, now.owner ?? null)) why.push("the simulated owner changed");
   if (then.plugin !== now.plugin) why.push("nxk changed");
   if (!same(then.people, now.people)) why.push("the people files changed");
-  if (!same(then.decision, now.decision) || then.personagenKey !== now.personagenKey)
-    why.push("the decision model or keys changed");
+  if (!same(then.decision, now.decision)) why.push("the decision model or keys changed");
   return why;
 }
 

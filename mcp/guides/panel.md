@@ -25,10 +25,9 @@ rest), so its share is of the adults there. Give its size in one line,
 labelled counted, as about how many adults and that share: "about <how many>
 adults, <share> in 100 of the adults in <place> (counted)"; without a place,
 its share of all adults. Under about 100 generated people, say the group is
-thin. With a PersonaGen key, `people_pull` draws more people from inside it
-(guide topic narrow): draw the panel from that file (`people_file`), and say
-the people were drawn for this group. Without one, say the cards are a lead,
-not a picture.
+thin. `people_pull` draws more people from inside it (guide topic narrow): draw
+the panel from that file (`people_file`), and say the people were drawn for
+this group. If it can't, say the cards are a lead, not a picture.
 
 ## 2. Draw the panel
 

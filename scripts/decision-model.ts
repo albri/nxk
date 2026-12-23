@@ -164,7 +164,6 @@ const OPTIONS: Record<string, string> = {
   NXK_OPENROUTER_API_KEY: "OPENROUTER_API_KEY",
   NXK_TYPESAFE_API_KEY: "TYPESAFE_API_KEY",
   NXK_DECISION_MODEL: "DECISION_MODEL",
-  NXK_PERSONAGEN_API_KEY: "PERSONAGEN_API_KEY",
   NXK_SCAN_BUDGET: "SCAN_BUDGET",
 };
 /** A setting by its NXK_ name, from the server's variables or, in hooks, the plugin's option of the same setting. */
@@ -176,19 +175,7 @@ export const KEYS = {
   gateway: { names: ["NXK_DECISION_KEY", "AI_GATEWAY_API_KEY"], files: ["decision-key", "vercel-ai-gateway-key"] },
   openrouter: { names: ["NXK_OPENROUTER_API_KEY", "OPENROUTER_API_KEY"], files: ["openrouter-key"] },
   typesafe: { names: ["NXK_TYPESAFE_API_KEY", "TYPESAFE_API_KEY"], files: ["typesafe-key", "jev-key"] },
-  personagen: { names: ["NXK_PERSONAGEN_API_KEY", "PERSONAGEN_API_KEY"], files: ["personagen-key"] },
 };
-/** Where a PersonaGen key can be set, for messages. */
-export const PERSONAGEN_KEY_HOW = [
-  "make one at https://personagen.dev/signup and set it as personagen_api_key in the plugin's settings",
-  "(/plugin configure nxk@nxk), PERSONAGEN_API_KEY, or the file ~/.config/nxk/personagen-key, never in the chat",
-].join(" ");
-/**
- * Whether a PersonaGen key is set, for drawing narrow audiences (people_pull).
- * @param home  the home folder
- */
-export const personagenKey = (env = process.env, home = homedir()): Key | null => keyFor("personagen", env, home);
-
 /** The folder of key and tier files: NXK_CONFIG_DIR when set (an eval with no key points it at an empty folder), else ~/.config/nxk. */
 const configDir = (env: NodeJS.ProcessEnv, home: string) => set(env.NXK_CONFIG_DIR) || join(home, ".config", "nxk");
 
@@ -299,14 +286,8 @@ export function minutesFor(setup: DecisionSetup, requests: number, tokens: numbe
   return Math.max(1, Math.ceil(Math.max(tokens / setup.limits.tpm, requests / setup.limits.rpm)));
 }
 
-/**
- * What to say when an audience is too thin among the shipped people: draw more, or how to be able to.
- * @param home  the home folder
- */
-export const biggerDraw = (env = process.env, home = homedir()): string =>
-  personagenKey(env, home)
-    ? "A bigger draw: people_pull (a PersonaGen key is set)."
-    : `A bigger draw: people_pull, once a PersonaGen key is set (${PERSONAGEN_KEY_HOW}).`;
+/** What to say when an audience is too thin among the shipped people. */
+export const BIGGER_DRAW = "A bigger draw: people_pull.";
 
 /**
  * The owner's standing allowance for scans on one request, in US dollars, set once so that nxk need not ask before every scan: the
@@ -345,9 +326,7 @@ export function describeSetup(env = process.env, home = homedir()): string[] {
   return [
     describeDecision(decision),
     ...(decision.route ? [describeBudget(scanBudget(env, home))] : []),
-    personagenKey(env, home)
-      ? "Narrow audiences: a PersonaGen key is set, so people_pull can draw more people for a group too thin among the 200,000 shipped."
-      : "Narrow audiences: no PersonaGen key, so a group of under a few hundred of the 200,000 shipped people stays rough (personagen_api_key in the plugin's settings lets people_pull draw more).",
+    "Narrow audiences: people_pull draws more people for a group too thin among the 200,000 shipped.",
   ];
 }
 

@@ -16,7 +16,7 @@
 //
 // Each line is a group: how many in every 100 of the audience belong to it, and how many in every 100 of the people
 // like the one you pictured. The groups shown are the largest ones your picture doesn't cover.
-import { biggerDraw } from "./decision-model.ts";
+import { BIGGER_DRAW } from "./decision-model.ts";
 import { argsOf, cli, usageExit, type Out, type RunContext } from "./cli.ts";
 import { asWords, per100, shorten, tierLabel, unbracketed } from "./format.ts";
 import { conditionsOf, describeConditions, giveOrTake, matches, type Condition } from "./groups.ts";
@@ -335,7 +335,7 @@ export function leftOut(
   return shown;
 }
 
-export async function run(argv: string[], out: Out, { folder, env = process.env }: RunContext): Promise<void> {
+export async function run(argv: string[], out: Out, { folder }: RunContext): Promise<void> {
   const { flags } = argsOf(argv);
   if (!["uk", "us"].includes(flags.country) || !flags.pictured) throw usageExit(import.meta.url, out, argv);
   const log = openLog("sweep", argv, { label: "counted", ...out });
@@ -353,9 +353,7 @@ export async function run(argv: string[], out: Out, { folder, env = process.env 
     : "adults";
   const whom = among.length ? "the audience" : "adults";
   if (audience.length < 100)
-    log.line(
-      `Only ${audience.length} people in the audience: every line below is a lead, not a count. ${biggerDraw(env)}`,
-    );
+    log.line(`Only ${audience.length} people in the audience: every line below is a lead, not a count. ${BIGGER_DRAW}`);
   const share = fits.length / audience.length;
   log.line(
     `Swept all ${fields.length} facts recorded about each of ${audience.length} generated ${flags.country.toUpperCase()} ${among.length ? "people in " : ""}${who}.`,

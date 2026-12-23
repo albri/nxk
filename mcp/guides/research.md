@@ -93,8 +93,8 @@ A group that combines two facts (renters over 65) can be read, since each
 made-up person's answer is built from all their facts: say so in one line
 when you give one. A group of fewer than a few hundred generated people gives
 rough counts: when the question turns on one (a town, a trade), `people_pull`
-draws more of them from PersonaGen to count and profile, if the owner has a
-PersonaGen key (guide topic narrow); without one, say the group is thin.
+draws more of them from PersonaGen to count and profile (guide topic narrow);
+if it can't, say the group is thin.
 
 ## What you return
 

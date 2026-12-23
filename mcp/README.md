@@ -171,7 +171,7 @@ agents load the ones they use with one tool search, first thing (step 0 in `agen
 | `sums` | The arithmetic: break-evens, the one figure to solve for, customers needed against a group's size, and the months to pay back what a customer costs to win | `options`, `unit` | - |
 | `note_check` | Checks the reply, and what it delivers, before you see it (below) | `reply` or `reply_file`, `pays`\*, `delivered` | `.nxk/reply.md`, `.nxk/pays.json` |
 | `source_check` | Opens a page and checks that the words copied from it, with the figure, are on it | `link`\*, `words`\* (3 to 40 words) | `.nxk/sources.jsonl` |
-| `people_pull` | Draws more people for a narrow audience from PersonaGen (needs a PersonaGen key). `check: true` sizes it without drawing | `among`\*, `count` (default 2000), `seed`, `check` | `.nxk/people-<country>-<seed>.json.gz` |
+| `people_pull` | Draws more people for a narrow audience from PersonaGen, up to 10,000 a day, with no key. It sends the audience's facts, the count and the seed. `check: true` sizes it without drawing | `among`\*, `count` (default 2000), `seed`, `check` | `.nxk/people-<country>-<seed>.json.gz` |
 | `options_scan` | Puts two or more versions of one choice to the people. Paid. `read_only` with the label alone prints saved answers again at no cost | `label`\*, `spec` and `max_usd` (needed to send), `fields`, `read_only`, `who`, `among`, `level` | `.nxk/scans/options/<label>/` |
 | `guide` | The method, by topic | `topic`\*: `second-look`, `research`, `panel`, `reply`, `look_up`, `cannot`, `sums`, `scan`, `discover`, `narrow` | - |
 
@@ -256,10 +256,8 @@ limits and prices.
 | `gateway_api_key`, `openrouter_api_key` | Keys for two services that pass requests on to many models, for decision models reached that way |
 | `typesafe_api_key` | A TypeSafe key, for scans with Jev, TypeSafe's decision model, sent straight to TypeSafe |
 | `decision_model` | The decision model: `gemini-decision-1` by default, and `jev-1.14.0` and `jev-1.13.0` by name. Saved answers are kept apart by model |
-| `personagen_api_key` | Lets `people_pull` draw more people from PersonaGen for an audience too narrow for the 200,000 shipped |
 
-`product` and the start of each session say what is set: the model, how it is reached, Google's tier, and whether a
-PersonaGen key is set. They never show a key.
+`product` and the start of each session say what is set: the model, how it is reached and Google's tier. They never show a key.
 
 ## The agents
 

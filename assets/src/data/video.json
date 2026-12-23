@@ -14,13 +14,13 @@
   },
   "person": {
     "kicker": "One of the 200,000",
-    "name": "Woman, 76. Cardiff, Wales.",
+    "name": "Woman, 67. Cardiff, Wales.",
     "rows": [
       ["Work", "Retired, last worked more than 5 years ago"],
       ["Home", "Owned outright, 20 years or more at this address"],
-      ["Money", "Finding it difficult to get by"],
+      ["Money", "Own income under £12,570; doing okay"],
       ["Online", "Every day, on a smartphone and tablet; not very confident"],
-      ["Shopping", "Usually compares prices"]
+      ["Shopping", "Always compares prices before buying"]
     ],
     "head": "Each has *150 facts,* and they fit together."
   },
@@ -33,8 +33,8 @@
       "work": ["in work", "retired", "not working"],
       "online": ["smartphone", "no smartphone", "offline"]
     },
-    "if": "If about *22 in 100* of them are retired and free on weekday mornings,",
-    "so": "about *22 in 100* real adults are too.",
+    "if": "If about *23 in 100* of them are retired and free on weekday mornings,",
+    "so": "about *23 in 100* real adults are too.",
     "grids": ["made-up adults", "real adults"]
   },
   "count": {
@@ -42,7 +42,7 @@
     "choice": "“You can only sign up in our app, on a smartphone.”",
     "suits": "it suits",
     "leaves_out": "it leaves out",
-    "adults": "{out} in 100 UK adults: about *9,100,000 people*",
+    "adults": "{out} in 100 UK adults: about *9,200,000 people*",
     "label": "counted",
     "note": "Each square is 1 in 100 adults in the UK. Counted on 200,000 made-up adults that match official statistics."
   },
@@ -80,7 +80,7 @@
     "command": "/nxk:look",
     "ask": " at our membership contract",
     "reply_head": "Worth considering:",
-    "point": "A way out of the twelve months: a year's contract with no way out is harder for *about 40 in every 100 adults in Cardiff,* who find money hard or are just getting by",
+    "point": "A way out of the twelve months: a year's contract with no way out is harder for *about 36 in every 100 adults in Cardiff,* who find money hard or are just getting by",
     "label": "counted",
     "what": "*A second look:* at most three points, or one line saying none."
   },

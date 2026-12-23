@@ -5,16 +5,17 @@ country, built by [PersonaGen](https://personagen.dev) to match official
 statistics, and scans through a decision model. Each is checked here against
 figures published by statistics offices and regulators.
 
-- **The people match the census.** All 23 US counts came within 2 points of
-  200,000 real adults in the Census Bureau's 2024 survey, the largest gap 0.7
+- **The people match the survey they're built from.** All 23 US counts came within 2 points of
+  200,000 real adults in the Census Bureau's 2024 survey, the largest gap 0.6
   points (section 1).
-- **The decision model knows who leans which way.** On 22 official surveys,
+- **The decision model knows who leans which way.** On 22 questions from six
+  official surveys,
   asked one fact at a time, it put 327 of 345 published differences between
   groups the right way round: 95% (section 2).
 - **Scans hold up on real products.** On 32 existing products and 622
   published differences, the scan put the group that uses each more ahead in
-  560: 90%. A group read twice as keen as everyone or more was keener in the
-  published figures 26 times in 27, one read 1.5 to 2 times 30 in 37
+  558: 90%. A group read twice as keen as everyone or more was keener in the
+  published figures 27 times in 28, one read 1.5 to 2 times 30 in 37
   (section 3).
 - **What a scan finds holds when it is asked again.** With the ideas
   reworded, 11 of 11 groups stood out again, and with a different question,
@@ -30,25 +31,23 @@ figures published by statistics offices and regulators.
   made-up person an answer built from all their facts. It says which groups
   are more likely to want something.
 
-## 1. The people match the census
+## 1. The people match the survey they're built from
 
-On 22 November 2026, 23 of nxk's counts were run twice with nxk's own
-command. One run used the 200,000 made-up US adults that nxk ships, from
-PersonaGen 4.0.4. The other used 200,000 real US adults from the Census
+23 of nxk's counts were run twice with nxk's own command, last on 23 December
+2026. One run used the 200,000 made-up US adults that nxk ships, from
+PersonaGen 4.1.1. The other used 200,000 real US adults from the Census
 Bureau's American Community Survey 2024, each drawn with a chance in
 proportion to their survey weight. The counts
 were the groups nxk counts when a choice leaves people out, five pairs of
 facts, and two lists of requirements applied one after another. The bar for a
-match was set before the run: within 2 points.
+match was set before the first run: within 2 points.
 
-All 23 matched. The largest gap was 0.7 points, in a count among renters.
-Among all adults, one gap was over 0.3 points: lone-parent households with
-children under 18, 3.5 in 100 made-up adults against 4.1 real, where the
-people nxk shipped before had 4.1. PersonaGen 4.0.4 changed that value from
-the householder's family to the person's own, and the real people are still
-coded by the householder, which most likely explains it. PersonaGen fits these
-facts to the same survey, so this checks that the fit holds, count by count
-and in combination, in the people nxk ships.
+All 23 matched. The largest gap was 0.6 points. Among all adults, only one was
+over 0.3 points: lone-parent households with children under 18, 3.5 in 100
+made-up adults against 4.1 real. PersonaGen goes by the person's own family
+and the real people are coded by the householder's, which most likely explains
+it. PersonaGen fits these facts to the same survey, so this checks that the
+fit holds, count by count and in combination, in the people nxk ships.
 
 [evals/real-us/](evals/real-us/) has the counts, the shares and how to run the
 check again.
@@ -87,11 +86,11 @@ the other).
 Each was scanned in nxk's own words, "This has been on offer where you live
 for the past year", asking about the six facts the published groups are
 defined by, and read on the 200,000 made-up UK adults nxk ships. Asked on 19
-November 2026 through Google, for 2 US cents, and read on PersonaGen 4.0.4's
-people on 22 November, the scan put the group that uses a thing more above the
-group that uses it less in 560 of the 622 pairs (90%). By age it was 380 of
-435, by household income 112 of 113, and by sex 15 of 15. On the people of 18
-November the same answers gave 559. A run on 14 November, on the 20,000
+November 2026 through Google, for 2 US cents, and read on PersonaGen 4.1.2's
+people on 23 December, the scan put the group that uses a thing more above the
+group that uses it less in 558 of the 622 pairs (90%). By age it was 378 of
+435, by household income 112 of 113, and by sex 15 of 15. On the people of
+November the same answers gave 559 and 560. A run on 14 November, on the 20,000
 made-up adults nxk had then, gave the same verdict on 616 of the 622.
 
 The wording matters, and this check is why nxk's scans use this one. Told
@@ -105,9 +104,9 @@ scanned asking about every fact of the map, for 60 US cents, and each
 published group in a breakdown that covers everyone (age, sex, social grade,
 tenure: 335 groups) was read as nxk reads a lead, its odds against
 everyone's. A group read twice as keen or more was keener in the published
-figures 26 times in 27. One read 1.5 to 2 times as keen was 30 times in 37,
-one read 1.15 to 1.5 times 50 in 66, and one read keener by less than that 33
-in 48. So nxk reports twice as keen as a lead, 1.5 to 2 times as a lead to
+figures 27 times in 28. One read 1.5 to 2 times as keen was 30 times in 37,
+one read 1.15 to 1.5 times 49 in 66, and one read keener by less than that 32
+in 47. So nxk reports twice as keen as a lead, 1.5 to 2 times as a lead to
 test, and nothing fainter.
 
 The same answers showed why that bar had meant different things in different

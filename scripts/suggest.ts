@@ -109,7 +109,7 @@ export async function run(argv: string[], out: Out, { folder, env = process.env 
     spec,
     product,
     fields,
-    ...weightedAudience(log, { spec, product, fields, everyone, env }),
+    ...weightedAudience(log, { spec, product, fields, everyone }),
   };
   const terms = countTerms(log, ctx, { folder, file, env });
   const counted = countSuggestions(log, { ...ctx, ...terms }, folder);

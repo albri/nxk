@@ -1,8 +1,8 @@
 {
   "name": "nxk",
-  "version": "0.10.5",
+  "version": "0.10.6",
   "private": true,
-  "description": "A plugin for Claude that gives it 200,000 made-up adults for the UK and 200,000 for the US, and tools to count them and put questions to them.",
+  "description": "An experimental plugin for Claude that gives it 200,000 made-up adults for the UK and 200,000 for the US, and tools to count them and put questions to them.",
   "license": "MIT",
   "repository": "https://github.com/albri/nxk",
   "type": "module",
@@ -10,7 +10,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "test": "node --test \"scripts/**/*.test.ts\" \"mcp/*.test.ts\" \"hooks/*.test.ts\" \"evals/*.test.ts\" \"evals/surveys/*.test.ts\" \"evals/products/*.test.ts\"",
+    "test": "node --test \"scripts/**/*.test.ts\" \"mcp/*.test.ts\" \"hooks/*.test.ts\" \"evals/*.test.ts\" \"evals/real-us/*.test.ts\" \"evals/surveys/*.test.ts\" \"evals/products/*.test.ts\"",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
     "format": "oxfmt",
     "format:check": "oxfmt --check",

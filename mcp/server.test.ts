@@ -527,7 +527,7 @@ test("tools run in the folder and log what they print there, the server's own to
   try {
     await s.ready;
     const out = await s.call("people", { folder: "work", action: "count", who: "age_years=65..120", country: "uk" });
-    assert.match(out.content[0].text, /24\.2% of adults/);
+    assert.match(out.content[0].text, /24\.5% of adults/);
     // unit firms counts the firms these people work for, said as firms.
     const firmCount = await s.call("people", {
       folder: "work",
@@ -552,9 +552,9 @@ test("tools run in the folder and log what they print there, the server's own to
     );
     const [kept] = runs[2].records;
     assert.ok(kept.type === "line");
-    assert.match(kept.text, /^Kept s1: over 65s .*24\.2 in every 100 UK adults nationwide \(counted\)/);
+    assert.match(kept.text, /^Kept s1: over 65s .*24\.5 in every 100 UK adults nationwide \(counted\)/);
     assert.equal(kept.label, "counted");
-    assert.ok(loggedNumbers(runs).counted.includes(24.2));
+    assert.ok(loggedNumbers(runs).counted.includes(24.5));
     // suggest takes the suggestions as an object, saves them in the folder, and refuses what it cannot count.
     // terms takes the terms the model read in the request, and refuses a quote the owner did not write.
     const gym = "A sign-up page for a UK gym. Twelve-month contract, £29 a month. Cancel any time.";
@@ -730,7 +730,7 @@ test("a suggestion keeps the owner's option, raises the other with its size, and
       country: "uk",
     });
     await s.call("sweep", { pictured: "age_years=25..44" });
-    // Online only rules out the 24.2 in 100 aged 65 or over: a close call against 24.
+    // Online only rules out the 24.5 in 100 aged 65 or over: a close call against 24.
     const suggestions = (rule: string) => ({
       country: "uk",
       request: "request.md",
@@ -767,10 +767,10 @@ test("a suggestion keeps the owner's option, raises the other with its size, and
     assert.ok(!close.isError, close.content[0].text);
     const text = close.content[0].text;
     assert.match(text, /As asked: "Online only", the owner's: it stays in the work/);
-    assert.match(text, /A close call: 24\.2 against 24/);
+    assert.match(text, /A close call: 24\.5 against 24/);
     assert.match(
       text,
-      /\nWorth considering:\n- Booking by phone: about 24 in every 100 of adults, who are not: .*, are ruled out by "Online only" \(counted\), more so if many of your customers are .*\. Say yes and I'll add a phone number beside the booking form\./,
+      /\nWorth considering:\n- Booking by phone: about 25 in every 100 of adults, who are not: .*, are ruled out by "Online only" \(counted\), more so if many of your customers are .*\. Say yes and I'll add a phone number beside the booking form\./,
     );
     // The choice left to the session names the option that turns away the fewest, and goes in no note.
     assert.match(

@@ -9,8 +9,8 @@ nxk runs only when the owner asks, with `/nxk:research`, `/nxk:look` or `/nxk:me
   - [`surveys/`](surveys/README.md): the scan's differences between kinds of people against what 22 official surveys
     publish. 327 of 345 point the right way (95%), on 19 November 2026.
   - [`products/`](products/README.md): the scan of 32 existing products against who regulators publish uses each.
-    560 of 622 published differences point the right way (90%), in nxk's own wording, asked on 19 November 2026 and
-    scored on PersonaGen 4.0.4's people on 22 November.
+    558 of 622 published differences point the right way (90%), in nxk's own wording, asked on 19 November 2026 and
+    scored on the UK people nxk ships, from PersonaGen 4.1.2, on 23 December.
 - **That nxk behaves when asked.** Each case folder here sends one of nxk's commands in a real Claude Code session and
   checks what comes back: research that reads a saved scan or answers a question the way published figures do, a
   second look that comes back with at most three points and changes nothing, a panel that counts its group and marks
@@ -85,8 +85,8 @@ Each case is a real Claude Code session (`claude -p`) in a fresh folder built by
 so your own plugins and skills stay out, and this repository loaded with `--plugin-dir`. Every case runs on one setup,
 `SESSION` in `cases.ts`: Claude Code's own default model with every built-in tool in auto mode, where a classifier
 approves or blocks each action as a careful person would, up to 80 turns and 40 minutes, with nxk's tools approved.
-What auto mode blocked is kept with each run. Sessions get your decision-model key but not a PersonaGen key, so every
-count comes from the people shipped in `maps/`, and nxk's `scan_budget` is set to one dollar, as an owner would set it
+What auto mode blocked is kept with each run. Sessions get your decision-model key but can't draw from PersonaGen, so
+every count comes from the people shipped in `maps/`, and nxk's `scan_budget` is set to one dollar, as an owner would set it
 once.
 
 Before the first session, a run:

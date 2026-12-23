@@ -94,18 +94,16 @@ paying again. `max_usd` stops a run that would cost more than you allow.
 The answers come from a decision model: a model that gives a probability for
 each possible answer to a fixed question and writes no text. It runs on the
 owner's own account. The `product` tool's last lines say what is set: the
-model, its route and Google's tier, and whether a PersonaGen key is set.
-They never show a key.
+model, its route and Google's tier. They never show a key.
 
 - **Settings.** Set the keys and choices in the plugin's settings (`/plugin`,
   then Configure options, or `/plugin configure nxk`): `gemini_api_key`,
-  `gemini_tier`, `gateway_api_key`, `openrouter_api_key`, `typesafe_api_key`,
-  `decision_model` and `personagen_api_key`. Keys are kept in the system's
+  `gemini_tier`, `gateway_api_key`, `openrouter_api_key`, `typesafe_api_key`
+  and `decision_model`. Keys are kept in the system's
   credential store. Without them, nxk reads `GEMINI_API_KEY`,
   `AI_GATEWAY_API_KEY`, `OPENROUTER_API_KEY`, `TYPESAFE_API_KEY`,
-  `PERSONAGEN_API_KEY`, or files of those names in `~/.config/nxk/`:
-  `gemini-key`, `decision-key`, `openrouter-key`, `typesafe-key`,
-  `personagen-key`.
+  or files of those names in `~/.config/nxk/`:
+  `gemini-key`, `decision-key`, `openrouter-key`, `typesafe-key`.
 - **Which model.** Google's `gemini-decision-1` is recommended and is the
   default. `jev-1.14.0` and `jev-1.13.0` (TypeSafe's Jev) are known by name on
   every route. Any other decision model a gateway or OpenRouter serves can be
@@ -223,7 +221,7 @@ test, in a few lines (guide topic reply: under about 400 words in all).
 
 How far it has been checked:
 
-- Against 22 official surveys, asking about one fact at a time pointed the
+- Against 22 questions from six official surveys, asking about one fact at a time pointed the
   right way on 95% of 345 real differences between groups (329 on 12
   November, 327 when rerun on 19 November in the form the scan sends) and kept
   about nine-tenths of their size (0.94, 0.88). The questions, sources and
