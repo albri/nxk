@@ -362,7 +362,7 @@ export function video(words: VideoWords, counts: IdeaCounts, factNames: string[]
     cue(at("person", 4.6), "tick", { i: 3 });
   }
 
-  // ---------- 5. matched: the crowd sorts itself by fact, then the README's "if 22 in 100" ----------
+  // ---------- 5. matched: the crowd sorts itself by fact, then the README's "if 23 in 100" ----------
   const sorts: [BandKey, number][] = [
     ["age", at("matched", 1.6)],
     ["work", at("matched", 3.6)],
@@ -400,15 +400,15 @@ export function video(words: VideoWords, counts: IdeaCounts, factNames: string[]
       cue(when + 0.05, "pluck", { i: 5 + j });
     }
     alpha.push({ t: split, dur: 0.5, a: 0 });
-    // two grids of 100, 22 lit in each
+    // two grids of 100, 23 lit in each
     const grid = (x: number, y: number, lit: number, label: string) => {
       let s = "";
       for (let n = 0; n < 100; n++) {
         const gx = x + (n % 10) * 50,
           gy = y + Math.floor(n / 10) * 50;
         s += `<div class="sq" style="left:${gx}px;top:${gy}px;width:40px;height:40px;background:${t.group};z-index:2" ${fade(lit - 0.8 + n * 0.004, exit("matched"), 0, 0.25)}></div>`;
-        if (n >= 78)
-          s += `<div class="sq" style="left:${gx}px;top:${gy}px;width:40px;height:40px;background:${t.aurora};z-index:2" ${fade(lit + (n - 78) * 0.018, exit("matched"), 0, 0.2)}></div>`;
+        if (n >= 77)
+          s += `<div class="sq" style="left:${gx}px;top:${gy}px;width:40px;height:40px;background:${t.aurora};z-index:2" ${fade(lit + (n - 77) * 0.018, exit("matched"), 0, 0.2)}></div>`;
       }
       s += `<div class="abs mono" style="left:${x}px;top:${y + 520}px;width:490px;text-align:center;font-size:32px;color:${t.ink2}" ${fade(lit - 0.6, exit("matched"))}>${esc(label)}</div>`;
       return s;
@@ -428,7 +428,7 @@ export function video(words: VideoWords, counts: IdeaCounts, factNames: string[]
     add(grid(1180, 360, lit2, m.grids[1]));
     cue(split, "whoosh", { dur: 0.9, to: -1, gain: 0.6 });
     cue(lit1 - 0.8, "ripple", { n: 100, dur: 0.45, gain: 0.5 });
-    cue(lit1, "ripple", { n: 22, dur: 0.4, i: 1 });
+    cue(lit1, "ripple", { n: 23, dur: 0.4, i: 1 });
     cue(lit2 - 0.8, "ripple", { n: 100, dur: 0.45, gain: 0.5 });
     cue(lit2, "chime", { i: 0 });
   }
@@ -939,7 +939,7 @@ export function video(words: VideoWords, counts: IdeaCounts, factNames: string[]
     cats,
     field,
     squares: { ...sq, online: order.map((o) => online.indexOf(o)) },
-    target: { online: online.indexOf("phone"), age: h.age.indexOf("75+"), work: h.work.indexOf("retired") },
+    target: { online: online.indexOf("phone"), age: h.age.indexOf("65-74"), work: h.work.indexOf("retired") },
     arrive,
     moves,
     camera,

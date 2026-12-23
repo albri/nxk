@@ -92,7 +92,7 @@ US on 23 December. On the people shipped before
 | --- | ---: |
 | Differences the right way | 327 of 345 (95%) |
 | Size against the real one | 0.88 |
-| Error as answered | 9.9 |
+| Error as answered | 10.0 |
 | Error on differences only | 3.5 |
 | Option-order noise | 5.1 |
 
@@ -122,7 +122,7 @@ would be 11.6.
 | fsa-checks-animal-welfare-info | 15 | 6 of 7 | 0.40 | 8.2 | 2.3 | 2.4 |
 | desnz-worry-paying-energy-bills | 9 | 2 of 5 | 0.18 | 7.2 | 2.9 | 4.3 |
 | desnz-concern-about-climate-change | 9 | 1 of 1 | 1.13 | 5.0 | 3.1 | 3.6 |
-| ces-formal-volunteering-12-months | 15 | 8 of 8 | 1.80 | 13.2 | 5.6 | 8.8 |
+| ces-formal-volunteering-12-months | 15 | 8 of 8 | 1.80 | 13.3 | 5.6 | 8.8 |
 
 A study with few clear differences says little on its own; read the total.
 
@@ -134,7 +134,7 @@ saved answers were not kept, so it cannot be scored again here.
 ## Limits
 
 - **It checks direction and size of group differences, not levels.** The
-  error as answered is 9.9 points: the scan's level for a group is often off
+  error as answered is 10.0 points: the scan's level for a group is often off
   even when its differences are right.
 - **One fact at a time.** A lone fact stands in for everything that usually
   goes with it, so these are differences between kinds of person, not the

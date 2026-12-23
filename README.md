@@ -60,8 +60,8 @@ https://github.com/user-attachments/assets/d8e1574c-85b2-46aa-8094-66999a137cbb
 nxk is a plugin for Claude, with tools to count the made-up people and put
 questions to them. [PersonaGen](https://personagen.dev) built them so that, as
 a group, they match official statistics and large surveys on age, money, work,
-health, internet use and more. So if about 22 in every 100 of them are retired
-and free on weekday mornings, about 22 in every 100 real adults are too.
+health, internet use and more. So if about 23 in every 100 of them are retired
+and free on weekday mornings, about 23 in every 100 real adults are too.
 
 A model asked directly can tell you who it thinks would want something. nxk
 adds a count you can run again and break down. Every finding comes with its size in real adults or firms, its
@@ -73,11 +73,11 @@ there are in each industry, where you sell.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/idea-dark.svg">
-    <img src="assets/idea-light.svg" alt="One choice on a sign-up page, counted for adults in the UK: you can only sign up in our app, on a smartphone. Shown as 100 squares, it suits 84 and leaves out 16: 8 do not use the internet, and 7 of those 8 are 65 or over; 8 go online, but not on a smartphone, and 5 of those 8 are under 65. Each square is 1 in 100 adults in the UK, counted on 200,000 made-up adults that match official statistics.">
+    <img src="assets/idea-light.svg" alt="One choice on a sign-up page, counted for adults in the UK: you can only sign up in our app, on a smartphone. Shown as 100 squares, it suits 83 and leaves out 17: 8 do not use the internet, and 7 of those 8 are 65 or over; 9 go online, but not on a smartphone, and 5 of those 9 are under 65. Each square is 1 in 100 adults in the UK, counted on 200,000 made-up adults that match official statistics.">
   </picture>
 </p>
 
-One count, for one choice on a sign-up page. The top line is 16 in every 100
+One count, for one choice on a sign-up page. The top line is 17 in every 100
 adults left out. The breakdown says who they are: half are offline, nearly all
 of them 65 or over, and half go online but not on a smartphone, most of them
 under 65. Two groups, with two different fixes.
@@ -130,26 +130,26 @@ A count looks like this. Private renters in the North West of England, split
 by age and by shift work, against all adults:
 
 ```text
-Rented from a private landlord or letting agency, and North West England: 3507 people,
-1.8% of adults (give or take 0.1); about 970,000 of the adults in the UK (give or take
-33,000; the share of the generated people times the ONS mid-2025 estimate, 55,484,667
+Rented from a private landlord or letting agency, and North West England: 3395 people,
+1.7% of adults (give or take 0.1); about 940,000 of the adults in the UK (give or take
+32,000; the share of the generated people times the ONS mid-2025 estimate, 55,484,667
 adults in the UK). Share of the group, then of all adults:
 
 identity.age_years [A]
-  middle value 34 against 48
+  middle value 35 against 48
    19%   10%  18 to 24
    31%   17%  25 to 34
    23%   17%  35 to 44
    12%   15%  45 to 54
     8%   16%  55 to 64
     4%   12%  65 to 74
-    2%   12%  75 or more
+    3%   12%  75 or more
 
 work.shift_work [B]
     9%    7%  Works shifts most of the time
-    2%    2%  Works shifts occasionally
-   55%   51%  No shift work
-   35%   41%  Not in employment
+    1%    2%  Works shifts occasionally
+   57%   50%  No shift work
+   32%   41%  Not in employment
 ```
 
 The adults figure is nxk's own step: the share of the made-up people times the
@@ -187,19 +187,20 @@ at most three points, or one line saying nothing is worth raising.
 
 ```text
 Worth considering:
-- A way out of the twelve months: a year's contract with no way out is harder for about 40 in every 100 adults in Cardiff, who find money hard or are just getting by (counted). Say yes and I'll add an early exit with 30 days' notice for moving away or losing a job.
+- A way out of the twelve months: a year's contract with no way out is harder for about 36 in every 100 adults in Cardiff, who find money hard or are just getting by (counted). Say yes and I'll add an early exit with 30 days' notice for moving away or losing a job.
 ```
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/meet-dark.svg"><img src="assets/icons/meet-light.svg" width="18" height="18" align="absmiddle" alt=""></picture> **Panel** (`/nxk:meet`) puts faces to a count. It counts the group you name
 and draws a few of its people at random, each a card of their own facts:
 
 ```text
-3. Woman, 76. Cardiff, Wales.
-   Not working: retired; last job: welfare and housing associate professionals; last worked more than 5 years ago.
-   Home: owned outright; detached house or bungalow; 20 years or more at the current address; 1 vehicle available to the household.
-   Money: own income £12,570 to £19,999; finding it difficult to get by financially; could not afford an unexpected necessary expense of £850; unsecured debt under £1,000.
-   Online: uses the internet daily or almost daily; smartphone; tablet; smart tv; not very confident; uses social media less often than weekly.
-   Shopping: usually compares prices; prefers trusted brands but will switch; sometimes buys more because of a promotion; prefers contact by email; not willing to take any financial risks.
+3. Woman, 67. Cardiff, Wales.
+   Not working: retired; last job: process operatives; last worked more than 5 years ago.
+   Household: couple household, no children; gives 20 to 49 hours of unpaid care per week.
+   Home: owned outright; semi-detached house or bungalow; 20 years or more at the current address; 1 vehicle available to the household.
+   Money: own income under £12,570; doing okay financially; could afford an unexpected necessary expense of £850; no unsecured debt.
+   Online: uses the internet daily or almost daily; smartphone; tablet; not very confident; uses social media about once a day.
+   Shopping: always compares prices before buying; switches to whichever brand is on offer; rarely buys more because of a promotion; prefers contact by post; not willing to take any financial risks.
 ```
 
 Ask, and each of them is walked through your page, every stop resting on a
@@ -242,7 +243,7 @@ each check in full, and each can be run again from this repository.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/evidence-dark.svg">
-    <img src="assets/evidence-light.svg" alt="Checked against published figures. The people match the survey they're built from: 23 of 23 counts on nxk's made-up US adults within 2 points of 200,000 real adults in the Census Bureau's 2024 survey. The largest gap: 0.6 points. The decision model knows who leans which way: 95 in 100 differences between groups, on 22 questions from official surveys, put the right way round: 327 of 345. Scans point the right way on real products: 90 in 100 differences in who uses 32 existing products, from social apps to premium bonds, put the right way round in nxk's own words: 560 of 622. The census check is drawn as each count against the real one, all on the line where they agree; the other two as 100 squares, 95 and 90 of them in colour.">
+    <img src="assets/evidence-light.svg" alt="Checked against published figures. The people match the survey they're built from: 23 of 23 counts on nxk's made-up US adults within 2 points of 200,000 real adults in the Census Bureau's 2024 survey. The largest gap: 0.6 points. The decision model knows who leans which way: 95 in 100 differences between groups, on 22 questions from official surveys, put the right way round: 327 of 345. Scans point the right way on real products: 90 in 100 differences in who uses 32 existing products, from social apps to premium bonds, put the right way round in nxk's own words: 558 of 622. The census check is drawn as each count against the real one, all on the line where they agree; the other two as 100 squares, 95 and 90 of them in colour.">
   </picture>
 </p>
 
@@ -261,7 +262,7 @@ each check in full, and each can be run again from this repository.
   and activities, from social apps to premium bonds, described without their
   names and scanned in nxk's own words, against who regulators publish really
   uses each: 622 clear differences between groups. The scan put the group that
-  uses each more ahead in 560 of them: 90 in every 100.
+  uses each more ahead in 558 of them: 90 in every 100.
   [evals/products/](evals/products/)
 
 nxk is built to give direction and size: who leans in, and how many of them
@@ -284,8 +285,8 @@ used the internet, of people who could not pay an unexpected bill. Doing both
 at once is the hard part.
 
 Every count says about how many real adults it stands for, scaled to the
-official adult population: the 16 in every 100 UK adults in the figure above
-are about 9,100,000 people. Each person in work also stands for their share of
+official adult population: the 17 in every 100 UK adults in the figure above
+are about 9,200,000 people. Each person in work also stands for their share of
 their employer, so a question whose buyer is a business is counted in firms,
 by industry, size and place. For a group too small to count well, nxk
 can draw extra people from PersonaGen, which needs no key.

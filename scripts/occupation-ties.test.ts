@@ -184,7 +184,7 @@ test("the eval's count of East Midlands nurses on shifts is the nurses' own rate
     "region=east_midlands",
     "region=east_midlands,shift_work=shift_work_most_of_the_time,current_occupation_group=223; region=east_midlands,shift_work=shift_work_most_of_the_time,current_occupation_group=613",
   );
-  assert.match(out, /Works shifts most of the time, and Nursing Professionals: 76 people/);
+  assert.match(out, /Works shifts most of the time, and Nursing Professionals: 73 people/);
   assert.doesNotMatch(out, /Rough for these occupations/);
 });
 

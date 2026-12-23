@@ -148,8 +148,8 @@ export interface NewQuestion {
 /**
  * How clearly a corner prefers its offer: x2 or more is strong, x1.5 a lead to test, x1.15 faint, below that none.
  * On 32 products whose users are published, scanned with every field (evals/products/strength.ts), a group read x2 or
- * more keener than everyone was keener in the published figures 26 times in 27, one read x1.5 to x2 30 times in 37
- * (about 8 in 10), one read x1.15 to x1.5 50 times in 67 (3 in 4), and one read under that 34 times in 47.
+ * more keener than everyone was keener in the published figures 27 times in 28, one read x1.5 to x2 30 times in 37
+ * (about 8 in 10), one read x1.15 to x1.5 49 times in 66 (3 in 4), and one read under that 32 times in 47.
  */
 export type Strength = "strong" | "lead" | "faint" | "none";
 export const STRONG = 2,

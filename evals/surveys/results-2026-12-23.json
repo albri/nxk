@@ -13,7 +13,7 @@
   "groups": 393,
   "gaps": 345,
   "right": 327,
-  "size": 0.882,
+  "size": 0.881,
   "errorAnswered": 9.95,
   "errorDifferences": 3.46,
   "noise": 5.07
@@ -159,7 +159,7 @@
    "gaps": 25,
    "right": 25,
    "size": 0.983,
-   "errorAnswered": 4.63,
+   "errorAnswered": 4.62,
    "errorDifferences": 2.02,
    "noise": 3.67
   },
@@ -181,8 +181,8 @@
    "gaps": 22,
    "right": 20,
    "size": 1.652,
-   "errorAnswered": 9.59,
-   "errorDifferences": 8.41,
+   "errorAnswered": 9.6,
+   "errorDifferences": 8.4,
    "noise": 6.39
   },
   {
@@ -204,7 +204,7 @@
    "right": 12,
    "size": 1.036,
    "errorAnswered": 7.61,
-   "errorDifferences": 3.04,
+   "errorDifferences": 3.03,
    "noise": 5.06
   },
   {
@@ -215,7 +215,7 @@
    "right": 28,
    "size": 0.701,
    "errorAnswered": 2.74,
-   "errorDifferences": 1.98,
+   "errorDifferences": 2,
    "noise": 3.74
   },
   {
@@ -258,8 +258,8 @@
    "gaps": 8,
    "right": 8,
    "size": 1.798,
-   "errorAnswered": 13.24,
-   "errorDifferences": 5.65,
+   "errorAnswered": 13.25,
+   "errorDifferences": 5.64,
    "noise": 8.84
   }
  ],

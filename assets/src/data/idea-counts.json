@@ -2,8 +2,8 @@
  "_about": "People in each mix of how they go online, age and work, counted by node assets/src/count.ts; data/idea-counts.txt has every command and its output.",
  "country": "uk",
  "people": 200000,
- "engine": "v4/line 04312ff28",
- "built": "2026-11-22",
+ "engine": "4.1.2+a9d95581763d",
+ "built": "2026-12-23",
  "online": {
   "phone": "devices_used_to_go_online=smartphone",
   "other": "internet_use_frequency=daily_or_almost_daily..less_than_weekly,devices_used_to_go_online!=smartphone",
@@ -25,7 +25,7 @@
    "online": "phone",
    "age": "18-34",
    "work": "work",
-   "n": 36737
+   "n": 36806
   },
   {
    "online": "phone",
@@ -37,205 +37,205 @@
    "online": "phone",
    "age": "18-34",
    "work": "other",
-   "n": 13708
+   "n": 13466
   },
   {
    "online": "phone",
    "age": "35-64",
    "work": "work",
-   "n": 68741
+   "n": 68151
   },
   {
    "online": "phone",
    "age": "35-64",
    "work": "retired",
-   "n": 4050
+   "n": 4020
   },
   {
    "online": "phone",
    "age": "35-64",
    "work": "other",
-   "n": 15931
+   "n": 16051
   },
   {
    "online": "phone",
    "age": "65-74",
    "work": "work",
-   "n": 3999
+   "n": 4078
   },
   {
    "online": "phone",
    "age": "65-74",
    "work": "retired",
-   "n": 12974
+   "n": 12955
   },
   {
    "online": "phone",
    "age": "65-74",
    "work": "other",
-   "n": 909
+   "n": 957
   },
   {
    "online": "phone",
    "age": "75+",
    "work": "work",
-   "n": 617
+   "n": 608
   },
   {
    "online": "phone",
    "age": "75+",
    "work": "retired",
-   "n": 9143
+   "n": 9288
   },
   {
    "online": "phone",
    "age": "75+",
    "work": "other",
-   "n": 353
+   "n": 356
   },
   {
    "online": "other",
    "age": "18-34",
    "work": "work",
-   "n": 2211
+   "n": 2170
   },
   {
    "online": "other",
-   "age": "18-34",
-   "work": "retired",
-   "n": 0
-  },
-  {
-   "online": "other",
-   "age": "18-34",
-   "work": "other",
-   "n": 1332
-  },
-  {
-   "online": "other",
-   "age": "35-64",
-   "work": "work",
-   "n": 3941
-  },
-  {
-   "online": "other",
-   "age": "35-64",
-   "work": "retired",
-   "n": 453
-  },
-  {
-   "online": "other",
-   "age": "35-64",
-   "work": "other",
-   "n": 1848
-  },
-  {
-   "online": "other",
-   "age": "65-74",
-   "work": "work",
-   "n": 581
-  },
-  {
-   "online": "other",
-   "age": "65-74",
-   "work": "retired",
-   "n": 2338
-  },
-  {
-   "online": "other",
-   "age": "65-74",
-   "work": "other",
-   "n": 227
-  },
-  {
-   "online": "other",
-   "age": "75+",
-   "work": "work",
-   "n": 205
-  },
-  {
-   "online": "other",
-   "age": "75+",
-   "work": "retired",
-   "n": 3548
-  },
-  {
-   "online": "other",
-   "age": "75+",
-   "work": "other",
-   "n": 213
-  },
-  {
-   "online": "none",
-   "age": "18-34",
-   "work": "work",
-   "n": 81
-  },
-  {
-   "online": "none",
    "age": "18-34",
    "work": "retired",
    "n": 0
   },
   {
+   "online": "other",
+   "age": "18-34",
+   "work": "other",
+   "n": 1340
+  },
+  {
+   "online": "other",
+   "age": "35-64",
+   "work": "work",
+   "n": 4045
+  },
+  {
+   "online": "other",
+   "age": "35-64",
+   "work": "retired",
+   "n": 444
+  },
+  {
+   "online": "other",
+   "age": "35-64",
+   "work": "other",
+   "n": 1842
+  },
+  {
+   "online": "other",
+   "age": "65-74",
+   "work": "work",
+   "n": 588
+  },
+  {
+   "online": "other",
+   "age": "65-74",
+   "work": "retired",
+   "n": 2287
+  },
+  {
+   "online": "other",
+   "age": "65-74",
+   "work": "other",
+   "n": 266
+  },
+  {
+   "online": "other",
+   "age": "75+",
+   "work": "work",
+   "n": 229
+  },
+  {
+   "online": "other",
+   "age": "75+",
+   "work": "retired",
+   "n": 3631
+  },
+  {
+   "online": "other",
+   "age": "75+",
+   "work": "other",
+   "n": 238
+  },
+  {
+   "online": "none",
+   "age": "18-34",
+   "work": "work",
+   "n": 64
+  },
+  {
+   "online": "none",
+   "age": "18-34",
+   "work": "retired",
+   "n": 0
+  },
+  {
    "online": "none",
    "age": "18-34",
    "work": "other",
-   "n": 220
+   "n": 236
   },
   {
    "online": "none",
    "age": "35-64",
    "work": "work",
-   "n": 518
+   "n": 528
   },
   {
    "online": "none",
    "age": "35-64",
    "work": "retired",
-   "n": 256
+   "n": 271
   },
   {
    "online": "none",
    "age": "35-64",
    "work": "other",
-   "n": 1531
+   "n": 1516
   },
   {
    "online": "none",
    "age": "65-74",
    "work": "work",
-   "n": 134
+   "n": 159
   },
   {
    "online": "none",
    "age": "65-74",
    "work": "retired",
-   "n": 2940
+   "n": 2935
   },
   {
    "online": "none",
    "age": "65-74",
    "work": "other",
-   "n": 383
+   "n": 382
   },
   {
    "online": "none",
    "age": "75+",
    "work": "work",
-   "n": 54
+   "n": 56
   },
   {
    "online": "none",
    "age": "75+",
    "work": "retired",
-   "n": 9230
+   "n": 9426
   },
   {
    "online": "none",
    "age": "75+",
    "work": "other",
-   "n": 594
+   "n": 611
   }
  ]
 }
